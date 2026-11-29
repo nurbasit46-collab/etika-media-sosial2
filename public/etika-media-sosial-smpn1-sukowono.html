@@ -1,0 +1,3249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misi Kapten Robo-Nusa: Etika Media Sosial — SMPN 1 SUKOWONO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF versi tetap dari cdnjs untuk ekspor laporan PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      /* 60% Kanvas Alam Cerah, 30% Permukaan Struktural, 10% Aksen Petualangan */
+      --bg-canvas: #f5f9f2;
+      --bg-pattern: #e4efe0;
+      --surface: #ffffff;
+      --surface-soft: #eef5ea;
+      --ink: #162a21;
+      --ink-muted: #466053;
+      --border: #1e3a2f;
+      --border-soft: #c7d9c2;
+
+      --accent-green: #15803d;
+      --accent-green-hover: #166534;
+      --accent-green-tint: #dcfce7;
+      --accent-sky: #0284c7;
+      --accent-sky-tint: #e0f2fe;
+      --accent-gold: #d97706;
+      --accent-gold-bright: #f59e0b;
+      --accent-gold-tint: #fef3c7;
+      --accent-red: #b91c1c;
+      --accent-red-tint: #fee2e2;
+
+      --pixel-shadow: 4px 4px 0px #1e3a2f;
+      --pixel-shadow-sm: 2px 2px 0px #1e3a2f;
+
+      --font-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(var(--bg-pattern) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .tabular-nums {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Aksesibilitas focus ring */
+    :focus-visible {
+      outline: 3px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    /* Penghargaan prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Layout Utama */
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Bar / HUD Kompak (< 15% tinggi layar HP) */
+    .top-bar {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      box-shadow: var(--pixel-shadow-sm);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+    }
+
+    .brand-zone {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .hud-zone {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hud-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hud-hearts {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Tombol Pixel-Nature */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 2.5px solid var(--border);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: var(--pixel-shadow-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--border);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--border);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-green-hover);
+    }
+
+    .btn-sky {
+      background: var(--accent-sky);
+      color: #ffffff;
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-gold {
+      background: var(--accent-gold-bright);
+      color: #162a21;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: #eab308;
+    }
+
+    .btn-danger {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Kartu Struktural Elevasi Tunggal */
+    .panel {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      box-shadow: var(--pixel-shadow);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Layar Pembuka (Welcome / Briefing) */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+      max-width: 62ch;
+    }
+
+    .mascot-dialogue {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mascot-avatar-wrap {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-bubble-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--accent-green);
+      margin-bottom: 3px;
+    }
+
+    .mascot-bubble-text {
+      font-size: 0.94rem;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* Input Siswa (Tanpa tag <form>) */
+    .input-group {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 3px var(--accent-sky-tint);
+    }
+
+    .form-error {
+      color: var(--accent-red);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+
+    /* Daftar Tujuan Pembelajaran & Peta Level */
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 18px 0;
+      border: 0;
+    }
+
+    .obj-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+
+    /* Peta Petualangan 4 Level */
+    .map-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .map-node {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      cursor: default;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .map-node.active {
+      border-color: var(--border);
+      background: var(--accent-green-tint);
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .map-node.done {
+      border-color: var(--accent-green);
+      background: #f0fdf4;
+    }
+
+    .map-node.locked {
+      opacity: 0.65;
+      background: #f3f6f1;
+    }
+
+    .map-node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .map-node-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    /* Papan Skor Lokal */
+    .leaderboard-list {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .leaderboard-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.92rem;
+    }
+    .leaderboard-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Layar Bermain */
+    .play-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .level-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--border-soft);
+      margin-bottom: 18px;
+    }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      transition: width 0.25s ease;
+    }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .scene-stage {
+      background: var(--surface-soft);
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-svg-box {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .scene-svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+
+    /* Pilihan Ganda & Benar/Salah */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      text-align: left;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 9px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 2px 2px 0px var(--border);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+      transform: translate(-1px, -1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .option-btn.is-correct {
+      background: var(--accent-green-tint);
+      border-color: var(--accent-green);
+      color: #14532d;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--accent-red-tint);
+      border-color: var(--accent-red);
+      color: #7f1d1d;
+    }
+
+    .tf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .tf-btn {
+      min-height: 76px;
+      justify-content: center;
+      font-size: 1.08rem;
+      font-family: var(--font-display);
+    }
+
+    /* Mekanik Seret-Lepas / Ketuk-Pasangkan */
+    .match-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .match-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 2px dashed var(--border-soft);
+      border-radius: 8px;
+      min-height: 60px;
+    }
+
+    .drag-chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: grab;
+      box-shadow: 2px 2px 0px var(--border);
+      text-align: left;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .drag-chip.selected {
+      background: var(--accent-sky-tint);
+      border-color: var(--accent-sky);
+      transform: translateY(-2px);
+    }
+
+    .match-targets {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 2px solid var(--border-soft);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .match-prompt {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .drop-slot {
+      min-height: 46px;
+      padding: 8px 10px;
+      border: 2px dashed var(--border);
+      border-radius: 7px;
+      background: var(--bg-canvas);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .drop-slot.filled {
+      border-style: solid;
+      background: var(--accent-sky-tint);
+      color: var(--ink);
+    }
+
+    .drop-slot.slot-correct {
+      background: var(--accent-green-tint);
+      border-color: var(--accent-green);
+      color: #14532d;
+    }
+
+    .drop-slot.slot-wrong {
+      background: var(--accent-red-tint);
+      border-color: var(--accent-red);
+      color: #7f1d1d;
+    }
+
+    /* Slider Mekanik */
+    .slider-box {
+      padding: 16px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent-sky);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Kotak Petunjuk & Umpan Balik */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--accent-gold-tint);
+      border: 2px solid var(--accent-gold);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #451a03;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 2.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-box.ok {
+      background: var(--accent-green-tint);
+      border-color: var(--accent-green);
+    }
+
+    .feedback-box.bad {
+      background: var(--accent-red-tint);
+      border-color: var(--accent-red);
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    /* Lencana & Ringkasan */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .badge-item {
+      padding: 12px;
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      background: #f8faf6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.55;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-tint);
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat-tile {
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .level-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .level-card-res {
+      padding: 14px;
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toast Notifikasi Lencana */
+    .badge-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: var(--accent-gold-tint);
+      border: 2.5px solid var(--border);
+      box-shadow: var(--pixel-shadow);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 340px;
+      animation: popUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Modal Kustom */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 42, 33, 0.55);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: 6px 6px 0px var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 860px) {
+      .welcome-grid,
+      .challenge-grid,
+      .summary-stats,
+      .level-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .map-track {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 8px 10px 32px;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .top-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .brand-meta {
+        display: none;
+      }
+      .hud-zone {
+        gap: 8px;
+      }
+      .hud-stat {
+        font-size: 0.82rem;
+      }
+      .input-group,
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+      .tf-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-sm-label-hide {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- TOP BAR / HUD -->
+    <header class="top-bar" role="banner">
+      <div class="brand-zone">
+        <div style="width:36px;height:36px;flex-shrink:0;" aria-hidden="true" id="brandIcon"></div>
+        <div style="min-width:0;">
+          <div class="brand-title">Misi Kapten Robo-Nusa</div>
+          <div class="brand-meta" id="schoolSubtitle">SMPN 1 SUKOWONO · BK Kelas IX</div>
+        </div>
+      </div>
+
+      <div class="hud-zone" aria-live="polite">
+        <div class="hud-stat" title="Skor Total">
+          <span>Skor</span>
+          <span class="tabular-nums" id="hudScore">0</span>
+        </div>
+        <div class="hud-stat" title="Streak Benar Beruntun" id="hudStreakWrap">
+          <span>Streak</span>
+          <span class="tabular-nums" id="hudStreak">0</span>
+          <span class="tabular-nums" id="hudMultiplier" style="color:var(--accent-gold);">x1</span>
+        </div>
+        <div class="hud-stat" title="Nyawa Level Saat Ini">
+          <span class="hud-hearts" id="hudHearts" aria-label="3 nyawa tersisa"></span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn btn-sm" id="btnMute" aria-pressed="false" title="Bisukan atau nyalakan efek suara">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+          <span class="btn-sm-label-hide" id="muteLabel">Suara</span>
+        </button>
+        <button type="button" class="btn btn-sm hidden" id="btnRestartTop" title="Mulai Ulang Permainan">
+          <span aria-hidden="true">↺</span>
+          <span class="btn-sm-label-hide">Mulai Ulang</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: WELCOME & BRIEFING -->
+    <section id="screenWelcome" class="panel" aria-labelledby="welcomeHeading">
+      <div class="welcome-grid">
+        <div>
+          <div class="meta-line">
+            <span id="metaSchool">SMPN 1 SUKOWONO</span>
+            <span aria-hidden="true">·</span>
+            <span id="metaGrade">SMP Kelas IX (Fase D)</span>
+            <span aria-hidden="true">·</span>
+            <span id="metaSubject">Bimbingan Konseling</span>
+          </div>
+          <h1 id="welcomeHeading" class="hero-title">Jelajah Rimba Digital: Etika Media Sosial</h1>
+          <p class="hero-subtitle">
+            Bantu Kapten Robo-Nusa menavigasi 4 pulau tantangan untuk memahami dampak media sosial, menjaga privasi, mengenali perundungan siber, dan mempraktikkan etika digital yang sehat.
+          </p>
+
+          <div class="mascot-dialogue">
+            <div class="mascot-avatar-wrap" id="welcomeMascot"></div>
+            <div>
+              <div class="mascot-bubble-title">Kapten Robo-Nusa menyapa!</div>
+              <p class="mascot-bubble-text">
+                "Halo Petualang Digital! Jawab dengan cermat—tidak ada pengurangan poin jika salah. Raih minimal 60% benar tiap level untuk membuka pulau berikutnya!"
+              </p>
+            </div>
+          </div>
+
+          <!-- Input Identitas Siswa (tanpa tag <form>) -->
+          <div class="input-group">
+            <div>
+              <label class="field-label" for="inputStudentName">Nama Lengkap Siswa</label>
+              <input id="inputStudentName" class="text-input" type="text" maxlength="40" placeholder="Contoh: Rina Sari" autocomplete="name" />
+            </div>
+            <div>
+              <label class="field-label" for="inputStudentClass">Kelas</label>
+              <input id="inputStudentClass" class="text-input" type="text" maxlength="16" placeholder="Contoh: IX-A" />
+            </div>
+          </div>
+          <p id="welcomeError" class="form-error hidden" role="alert"></p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+            <button type="button" class="btn btn-primary" id="btnStartNew">Mulai Petualangan</button>
+            <button type="button" class="btn btn-sky hidden" id="btnResumeGame">Lanjutkan Misi</button>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.15rem;margin-bottom:8px;">Tujuan Pembelajaran</h2>
+          <ol class="obj-list" id="objectivesList"></ol>
+
+          <hr class="divider" />
+
+          <h2 style="font-size:1.15rem;margin-bottom:6px;">Aturan Main Singkat</h2>
+          <ul class="obj-list" style="padding-left:18px;font-size:0.9rem;color:var(--ink-muted);">
+            <li>Benar = <strong>+10 poin dasar</strong>, ditambah pengali streak (x2 / x3) dan bonus kecepatan hingga +5.</li>
+            <li>Salah = <strong>0 poin</strong> (tanpa pengurangan) dan nyawa berkurang 1. Jika 3 nyawa habis, level diulang dengan soal acak baru.</li>
+            <li>Gunakan <strong>Petunjuk</strong> bila ragu; bonus kecepatan berkurang, tetapi poin dasar +10 tetap utuh.</li>
+          </ul>
+
+          <hr class="divider" />
+
+          <h2 style="font-size:1.15rem;margin-bottom:4px;">Papan Skor Lokal (Top 5)</h2>
+          <p style="font-size:0.82rem;color:var(--ink-muted);margin:0;">Tersimpan di perangkat ini untuk memotivasi belajarmu.</p>
+          <ul class="leaderboard-list" id="welcomeLeaderboard"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PLAYING -->
+    <section id="screenPlay" class="hidden" aria-live="polite">
+      <!-- Peta 4 Level -->
+      <nav class="map-track" aria-label="Peta Level Petualangan" id="levelMapTrack"></nav>
+
+      <div class="panel">
+        <div class="level-banner">
+          <div>
+            <div class="meta-line" style="margin-bottom:2px;">
+              <span id="playLevelTag">Level 1 dari 4</span>
+              <span aria-hidden="true">·</span>
+              <span id="playConceptTag">Konsep</span>
+            </div>
+            <h2 id="playLevelTitle" style="font-size:1.35rem;">Gerbang Rimba Digital</h2>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="text-align:right;">
+              <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:600;">Tantangan</div>
+              <div class="tabular-nums" style="font-weight:700;font-size:1rem;" id="playQCounter">1 / 5</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:600;">Bonus Cepat</div>
+              <div class="tabular-nums" style="font-weight:700;font-size:1rem;color:var(--accent-sky);" id="playSpeedTimer">+5</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="playProgressBar">
+          <div class="progress-bar-fill" id="playProgressFill" style="width:0%;"></div>
+        </div>
+
+        <div class="challenge-grid" style="margin-top:20px;">
+          <!-- Kolom Kiri: Adegan SVG & Maskot -->
+          <div class="scene-stage">
+            <div class="scene-svg-box" id="sceneIllustration"></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:54px;height:54px;flex-shrink:0;" id="playMascot"></div>
+              <p style="margin:0;font-size:0.88rem;color:var(--ink);" id="playMascotNote">
+                Baca situasi dengan saksama ya!
+              </p>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Soal & Interaksi -->
+          <div>
+            <p class="question-text" id="questionText"></p>
+            <div id="challengeInteractiveArea"></div>
+
+            <div class="action-bar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" id="btnHint">
+                  <span aria-hidden="true">💡</span>
+                  <span id="btnHintLabel">Petunjuk 1</span>
+                </button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary hidden" id="btnSubmitAnswer">Kirim Jawaban</button>
+                <button type="button" class="btn btn-sky hidden" id="btnNextQuestion">Lanjut →</button>
+              </div>
+            </div>
+
+            <div id="hintBox" class="hint-box hidden" role="note"></div>
+            <div id="feedbackBox" class="feedback-box hidden" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: LEVEL TRANSITION (LULUS / ULANG LEVEL) -->
+    <section id="screenLevelResult" class="panel hidden" aria-live="polite">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;">
+        <div style="width:92px;height:92px;flex-shrink:0;" id="levelResultMascot"></div>
+        <div style="flex:1;min-width:240px;">
+          <div class="meta-line" id="levelResultMeta">Hasil Level 1</div>
+          <h2 id="levelResultTitle" style="font-size:1.7rem;margin-bottom:6px;">Hebat! Pulau Terbuka!</h2>
+          <p id="levelResultDesc" style="margin:0;color:var(--ink-muted);"></p>
+        </div>
+        <div style="text-align:center;padding:12px 18px;border:2px solid var(--border);border-radius:10px;background:var(--accent-gold-tint);">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--ink-muted);">Peringkat Bintang</div>
+          <div id="levelResultStars" style="font-size:1.8rem;letter-spacing:4px;margin-top:2px;"></div>
+        </div>
+      </div>
+
+      <div class="summary-stats" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-tile">
+          <div class="stat-label">Jawaban Benar</div>
+          <div class="stat-num" id="lrCorrect">0 / 5</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Akurasi Level</div>
+          <div class="stat-num" id="lrAccuracy">0%</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Poin Level Ini</div>
+          <div class="stat-num" id="lrPoints">+0</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;">
+        <button type="button" class="btn btn-primary hidden" id="btnProceedNextLevel">Lanjut ke Level Berikutnya →</button>
+        <button type="button" class="btn btn-gold hidden" id="btnRetryCurrentLevel">Ulangi Level Ini (Soal Diacak)</button>
+        <button type="button" class="btn btn-sky hidden" id="btnFinishAdventure">Lihat Laporan Akhir</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL SUMMARY & PDF REPORT -->
+    <section id="screenSummary" class="panel hidden" aria-labelledby="summaryHeading">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="width:82px;height:82px;flex-shrink:0;" id="summaryMascot"></div>
+          <div>
+            <div class="meta-line" id="summaryIdentity">Siswa · SMPN 1 SUKOWONO</div>
+            <h1 id="summaryHeading" style="font-size:1.75rem;">Misi Etika Media Sosial Selesai!</h1>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn btn-primary" id="btnDownloadPdf">Unduh Laporan PDF</button>
+          <button type="button" class="btn" id="btnPlayAgain">Main Lagi</button>
+        </div>
+      </div>
+      <p id="pdfStatusMsg" class="hidden" style="margin:10px 0 0;font-size:0.88rem;color:var(--accent-sky);font-weight:600;"></p>
+
+      <div class="summary-stats">
+        <div class="stat-tile">
+          <div class="stat-label">Skor Total</div>
+          <div class="stat-num" id="sumTotalScore">0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Total Benar</div>
+          <div class="stat-num" id="sumCorrect">0 / 20</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Streak Tertinggi</div>
+          <div class="stat-num" id="sumMaxStreak">0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Lencana Terkumpul</div>
+          <div class="stat-num" id="sumBadgesCount">0 / 5</div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <h2 style="font-size:1.18rem;">Bintang Per Level</h2>
+      <div class="level-summary-grid" id="summaryLevelsGrid"></div>
+
+      <hr class="divider" />
+
+      <h2 style="font-size:1.18rem;">Capaian Per Konsep &amp; Rekomendasi Belajar</h2>
+      <div class="level-summary-grid" id="summaryConceptGrid"></div>
+      <div id="reviewAdviceBox" class="hint-box" style="margin-top:14px;"></div>
+
+      <hr class="divider" />
+
+      <h2 style="font-size:1.18rem;">Koleksi Lencana Petualangan</h2>
+      <div class="badges-grid" id="summaryBadgesGrid"></div>
+
+      <hr class="divider" />
+
+      <h2 style="font-size:1.18rem;">Papan Skor Lokal (Top 5)</h2>
+      <ul class="leaderboard-list" id="summaryLeaderboard"></ul>
+    </section>
+  </div>
+
+  <!-- TOAST LENCANA -->
+  <div id="badgeToast" class="badge-toast hidden" role="status" aria-live="polite">
+    <div style="font-size:1.8rem;" id="toastIcon">🏅</div>
+    <div>
+      <div style="font-size:0.78rem;font-weight:700;color:var(--accent-gold);">LENCANA TERBUKA!</div>
+      <div style="font-weight:700;font-size:0.98rem;" id="toastTitle"></div>
+      <div style="font-size:0.82rem;color:var(--ink-muted);" id="toastDesc"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI MULAI ULANG -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle" style="font-size:1.3rem;margin-bottom:8px;">Mulai Ulang Permainan?</h2>
+      <p style="margin:0 0 18px;color:var(--ink-muted);font-size:0.95rem;">
+        Progres level, skor, dan jawaban saat ini akan dihapus dan dimulai dari awal. Papan skor Top 5 tetap tersimpan aman.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn" id="btnCancelRestart">Batal</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmRestart">Ya, Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================================
+       KONFIGURASI GAME (MUDAH DIEDIT GURU)
+       Ubah judul, ambang lulus, nyawa, poin, atau daftar soal di bagian ini.
+    ========================================================================= */
+    const GAME_CONFIG = {
+      schoolName: "SMPN 1 SUKOWONO",
+      subject: "Bimbingan Konseling",
+      gradePhase: "SMP / Kelas IX / Fase D",
+      topic: "Etika Media Sosial",
+      storageKeyState: "robo_nusa_etika_medsos_state_v1",
+      storageKeyLeaderboard: "robo_nusa_etika_medsos_top5_v1",
+
+      passingThreshold: 0.6, // 60% benar (minimal 3 dari 5 soal) untuk membuka level berikutnya
+      maxLives: 3,           // 3 hati per level
+      basePoints: 10,        // Poin dasar per jawaban benar
+      speedBonusMax: 5,      // Bonus kecepatan maksimal (+1 s.d. +5)
+      speedWindowSec: 25,    // Jendela bonus kecepatan (timer longgar, tidak menggagalkan soal)
+
+      learningObjectives: [
+        "Memahami pengertian dan dampak media sosial (positif & negatif).",
+        "Menganalisis perilaku beretika dan tidak beretika di media sosial.",
+        "Mempraktikkan etika bermedia sosial yang santun, aman, dan bertanggung jawab."
+      ],
+
+      badges: [
+        { id: "first_step", title: "Langkah Pertama", desc: "Menyelesaikan Level 1 Gerbang Rimba Digital", icon: "🌱" },
+        { id: "streak_5", title: "Kombo 5x", desc: "Menjawab 5 tantangan benar berturut-turut", icon: "⚡" },
+        { id: "flawless_level", title: "Kapten Tanpa Celah", desc: "Menuntaskan satu level dengan 100% benar", icon: "🛡️" },
+        { id: "privacy_guard", title: "Penjaga Privasi", desc: "Menjawab benar seluruh soal Level 2 Privasi & Netiket", icon: "🔐" },
+        { id: "master_explorer", title: "Penjelajah Tuntas", desc: "Menamatkan seluruh 4 level misi etika media sosial", icon: "🏆" }
+      ],
+
+      levels: [
+        {
+          id: 1,
+          shortName: "Pulau 1",
+          title: "Gerbang Rimba Digital",
+          subtitle: "Pengertian & Dampak Media Sosial",
+          questions: [
+            {
+              id: "L1Q1",
+              type: "mcq",
+              conceptTag: "Pengertian & Dampak Media Sosial",
+              illustration: "social_post",
+              prompt: "Raka kelas IX bergabung ke komunitas fotografi pelajar di internet agar bisa bertukar tips memotret dan memberi komentar pada karya teman dari berbagai kota. Ciri utama media sosial yang dimanfaatkan Raka adalah...",
+              options: [
+                { id: "a", text: "Komunikasi satu arah seperti menonton siaran televisi" },
+                { id: "b", text: "Interaksi dua arah untuk berbagi konten dan membangun jejaring secara daring" },
+                { id: "c", text: "Penyimpanan berkas pribadi yang sama sekali tidak terhubung ke internet" },
+                { id: "d", text: "Mesin pencari otomatis yang hanya menampilkan artikel ensiklopedia" }
+              ],
+              answer: "b",
+              hints: [
+                "Ingat perbedaan media tradisional (TV atau koran) dengan platform media sosial.",
+                "Di media sosial, pengguna bisa saling mengirim pesan, berkomentar, dan berjejaring dua arah."
+              ],
+              explanation: "Media sosial memungkinkan interaksi dua arah: pengguna tidak sekadar membaca atau menonton, tetapi juga membuat konten, berdiskusi, dan membangun jejaring."
+            },
+            {
+              id: "L1Q2",
+              type: "truefalse",
+              conceptTag: "Pengertian & Dampak Media Sosial",
+              illustration: "study_group",
+              prompt: "Mengikuti akun edukasi dan grup diskusi tugas sekolah di media sosial termasuk pemanfaatan dampak positif media sosial, selama waktu penggunaannya tetap terkendali.",
+              answer: "true",
+              hints: [
+                "Perhatikan tujuan penggunaan media sosial dalam pernyataan tersebut.",
+                "Belajar bersama secara daring dengan pengelolaan waktu yang sehat membawa manfaat positif."
+              ],
+              explanation: "Benar! Media sosial memberi dampak positif ketika dipakai untuk belajar, berkolaborasi, dan mengembangkan minat sambil tetap menjaga batas waktu layar."
+            },
+            {
+              id: "L1Q3",
+              type: "slider",
+              conceptTag: "Pengertian & Dampak Media Sosial",
+              illustration: "night_scroll",
+              prompt: "Dinda sering menggulir layar media sosial hingga pukul 01.00 dini hari sampai mengantuk di kelas. Menurutmu, di angka berapa tingkat RISIKO dampak negatif kebiasaan ini terhadap kesehatan dan belajarnya? (0 = sangat aman, 100 = sangat berisiko)",
+              min: 0,
+              max: 100,
+              step: 5,
+              initial: 50,
+              acceptMin: 75,
+              acceptMax: 100,
+              unitLabel: "Tingkat Risiko",
+              scaleLeft: "0 · Sangat Aman",
+              scaleRight: "100 · Sangat Berisiko",
+              hints: [
+                "Begadang akibat menggulir layar tanpa henti langsung mengganggu jam tidur dan fokus belajar.",
+                "Geser ke area risiko tinggi (antara 75 hingga 100) karena kesehatan dan konsentrasi sudah terdampak."
+              ],
+              explanation: "Menggulir lini masa tanpa henti hingga larut malam (doomscrolling) memiliki risiko tinggi (75–100) karena merusak jam tidur, membuat mata lelah, dan menurunkan konsentrasi belajar."
+            },
+            {
+              id: "L1Q4",
+              type: "match",
+              conceptTag: "Pengertian & Dampak Media Sosial",
+              illustration: "balance_scale",
+              prompt: "Pasangkan setiap aktivitas media sosial berikut dengan kategori dampaknya yang paling tepat!",
+              pairs: [
+                { id: "m1", left: "Menonton video tutorial prakarya & diskusi tugas", right: "Dampak Positif" },
+                { id: "m2", left: "Terus membandingkan diri hingga minder (FOMO)", right: "Dampak Negatif" },
+                { id: "m3", left: "Menyimpan karya puisi digital untuk portofolio", right: "Dampak Positif" },
+                { id: "m4", left: "Begadang menggulir lini masa sampai lupa makan", right: "Dampak Negatif" }
+              ],
+              choicesPool: ["Dampak Positif", "Dampak Negatif"],
+              hints: [
+                "Bedakan aktivitas yang membantu prestasi/kreativitas dengan yang merusak ketenangan diri.",
+                "Tutorial dan portofolio adalah Dampak Positif; FOMO dan lupa makan adalah Dampak Negatif."
+              ],
+              explanation: "Media sosial berdampak positif untuk berkarya dan belajar, tetapi berdampak negatif bila memicu kecemasan sosial (FOMO) dan mengganggu kesehatan."
+            },
+            {
+              id: "L1Q5",
+              type: "mcq",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "digital_footprint",
+              prompt: "Dino menulis komentar kasar di unggahan publik, lalu menghapusnya 10 menit kemudian. Ia yakin jejak komentarnya hilang 100%. Mengapa anggapan Dino keliru?",
+              options: [
+                { id: "a", text: "Komentar yang dihapus otomatis berubah menjadi iklan berbayar" },
+                { id: "b", text: "Pengguna lain bisa saja sudah mengambil tangkapan layar atau menyimpan arsipnya" },
+                { id: "c", text: "Semua komentar yang dihapus wajib dicetak di papan pengumuman sekolah" },
+                { id: "d", text: "Menghapus komentar langsung memblokir nomor kartu SIM ponsel" }
+              ],
+              answer: "b",
+              hints: [
+                "Pikirkan apa yang bisa dilakukan orang lain selama 10 menit komentar itu sempat tampil.",
+                "Di internet, tombol tangkap layar (screenshot) membuat konten mudah disimpan siapa saja."
+              ],
+              explanation: "Setiap aktivitas daring meninggalkan jejak digital. Meski sudah dihapus, tangkapan layar, salinan, atau arsip sistem dapat membuat jejak tersebut tetap beredar."
+            }
+          ]
+        },
+
+        {
+          id: 2,
+          shortName: "Pulau 2",
+          title: "Kompas Netiket & Privasi",
+          subtitle: "Privasi, Hak Cipta & Saring Informasi",
+          questions: [
+            {
+              id: "L2Q1",
+              type: "mcq",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "privacy_card",
+              prompt: "Sari senang menerima kartu pelajar baru dan ingin mengunggah fotonya di Story media sosial. Di kartu itu tercetak nama lengkap, NISN, alamat rumah, dan tanggal lahir. Tindakan paling aman adalah...",
+              options: [
+                { id: "a", text: "Mengunggah langsung karena hanya dilihat oleh pengikut akunnya" },
+                { id: "b", text: "Menutup atau memburamkan data sensitif seperti NISN, alamat, dan tanggal lahir" },
+                { id: "c", text: "Menambahkan nomor WhatsApp orang tua di takarir agar makin lengkap" },
+                { id: "d", text: "Mengunggahnya di akun kedua menggunakan nama samaran" }
+              ],
+              answer: "b",
+              hints: [
+                "Alamat rumah, NISN, dan tanggal lahir termasuk data pribadi sensitif.",
+                "Kamu boleh membagikan momen gembira tanpa memamerkan data identitas lengkap ke publik."
+              ],
+              explanation: "NISN, alamat rumah, dan tanggal lahir adalah data pribadi sensitif. Memburamkannya mencegah penyalahgunaan identitas, penipuan, atau pelacakan lokasi."
+            },
+            {
+              id: "L2Q2",
+              type: "truefalse",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "secret_photo",
+              prompt: "Memotret teman yang sedang tertidur pulas di kelas dengan ekspresi lucu lalu mengunggahnya ke media sosial tanpa izin adalah hal yang wajar selama ia sahabat dekat.",
+              answer: "false",
+              hints: [
+                "Apakah status sahabat dekat menghapus hak seseorang atas privasi wajahnya?",
+                "Mengunggah foto orang lain tanpa persetujuan dapat mempermalukan dan melanggar privasi."
+              ],
+              explanation: "Salah! Meski sahabat dekat, kita wajib meminta izin sebelum memotret dan mengunggah kondisi teman agar tidak mempermalukan maupun melanggar privasinya."
+            },
+            {
+              id: "L2Q3",
+              type: "match",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "phishing_alert",
+              prompt: "Pasangkan ciri pesan berantai atau tautan di media sosial berikut dengan jenisnya!",
+              pairs: [
+                { id: "m1", left: "Judul panik: 'BAGIKAN KE 10 GRUP ATAU AKUN DIHAPUS!'", right: "Indikasi Hoaks / Clickbait" },
+                { id: "m2", left: "Berita mencantumkan tanggal, narasumber & media resmi", right: "Informasi Terverifikasi" },
+                { id: "m3", left: "Tautan aneh meminta kamu mengetik kata sandi akun", right: "Tautan Phishing Berbahaya" },
+                { id: "m4", left: "Info lomba dilengkapi surat edaran resmi sekolah", right: "Informasi Terverifikasi" }
+              ],
+              choicesPool: ["Indikasi Hoaks / Clickbait", "Informasi Terverifikasi", "Tautan Phishing Berbahaya"],
+              hints: [
+                "Hoaks memancing kepanikan; phishing mengincar kata sandi; info valid punya sumber jelas.",
+                "Periksa apakah pesan memaksa kamu buru-buru menyebar atau meminta password."
+              ],
+              explanation: "Menerapkan saring sebelum sharing membantu kita membedakan informasi terverifikasi dari hoaks yang memicu panik dan phishing pencuri akun."
+            },
+            {
+              id: "L2Q4",
+              type: "short",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "creator_credit",
+              prompt: "Ketika memakai ilustrasi atau tulisan kreator lain, kita wajib mencantumkan nama pembuat atau sumbernya. Tindakan mengambil karya orang lain tanpa izin dan mengakuinya sebagai karya sendiri disebut... (ketik 1 kata)",
+              placeholder: "Ketik jawabanmu di sini...",
+              acceptedAnswers: ["plagiarisme", "plagiat", "menjiplak", "jiplak"],
+              hints: [
+                "Istilah baku ini diawali huruf 'P' dan sering dibahas dalam etika penulisan dan konten digital.",
+                "Kata bakunya adalah p-l-a-g-i-a-r-i-s-m-e (atau plagiat)."
+              ],
+              explanation: "Mengambil karya orang lain tanpa izin maupun kredit sumber dan mengakuinya milik sendiri disebut plagiarisme (plagiat). Menghargai karya kreator lain adalah bagian utama netiket."
+            },
+            {
+              id: "L2Q5",
+              type: "mcq",
+              conceptTag: "Privasi, Jejak Digital & Saring Info",
+              illustration: "otp_shield",
+              prompt: "Sebuah akun tak dikenal mengirim DM mengaku sebagai panitia undian resmi dan meminta kode OTP 6 digit dari SMS-mu agar hadiah bisa dikirim. Apa keputusan yang tepat?",
+              options: [
+                { id: "a", text: "Memberikan 3 digit pertama kode OTP saja untuk mengetes kejujurannya" },
+                { id: "b", text: "Menolak tegas, tidak pernah membagikan OTP kepada siapa pun, dan memblokir akun itu" },
+                { id: "c", text: "Meminta teman sekelas ikut mencoba memasukkan nomor HP mereka" },
+                { id: "d", text: "Mengirim foto kartu keluarga sebagai pengganti kode OTP" }
+              ],
+              answer: "b",
+              hints: [
+                "Kode OTP berfungsi seperti kunci rahasia satu kali pakai untuk masuk ke akunmu.",
+                "Panitia atau layanan resmi tidak pernah meminta kode OTP melalui chat pribadi."
+              ],
+              explanation: "Kode OTP adalah kunci keamanan akun yang sangat rahasia. Memberikannya kepada siapa pun (walau sebagian) membuka jalan bagi peretas mengambil alih akunmu."
+            }
+          ]
+        },
+
+        {
+          id: 3,
+          shortName: "Pulau 3",
+          title: "Lembah Detektif Siber",
+          subtitle: "Analisis Perilaku Beretika & Tidak Beretika",
+          questions: [
+            {
+              id: "L3Q1",
+              type: "mcq",
+              conceptTag: "Analisis Perilaku Beretika vs Tidak Beretika",
+              illustration: "talent_comment",
+              prompt: "Di kolom komentar video menyanyi milik siswa baru, beberapa akun menulis ejekan tentang bentuk wajahnya dan mengajak pengguna lain ikut menertawakan. Perilaku tersebut dianalisis sebagai...",
+              options: [
+                { id: "a", text: "Kritik membangun untuk melatih mental tampil di depan publik" },
+                { id: "b", text: "Perundungan siber (cyberbullying) yang menyerang martabat dan menyakiti korban" },
+                { id: "c", text: "Kebebasan berekspresi yang sah karena kolom komentar bersifat terbuka" },
+                { id: "d", text: "Candaan ringan yang tidak berdampak karena tidak diucapkan tatap muka" }
+              ],
+              answer: "b",
+              hints: [
+                "Apakah komentar itu membahas teknik bernyanyi atau justru menghina kondisi fisik pribadi?",
+                "Menghina fisik serta memprovokasi orang lain untuk mengejek adalah ciri khas cyberbullying."
+              ],
+              explanation: "Menyerang fisik, merendahkan martabat, dan mengajak orang lain mengejek secara daring merupakan perundungan siber (cyberbullying), bukan kritik yang sehat."
+            },
+            {
+              id: "L3Q2",
+              type: "truefalse",
+              conceptTag: "Analisis Perilaku Beretika vs Tidak Beretika",
+              illustration: "repost_chain",
+              prompt: "Walaupun kita tidak menulis komentar jahat, ikut menekan tombol 'Like' dan membagikan ulang (repost) unggahan fitnah terhadap teman tetap tergolong perilaku tidak beretika.",
+              answer: "true",
+              hints: [
+                "Ingat bagaimana algoritma media sosial bekerja saat sebuah unggahan mendapat banyak 'Like' dan 'Repost'.",
+                "Menyukai dan meneruskan fitnah berarti ikut memperluas jangkauan luka bagi korban."
+              ],
+              explanation: "Benar! Menekan Like dan membagikan ulang konten fitnah atau perundungan memperkuat penyebarannya (amplifikasi) sehingga dampak buruk bagi korban makin besar."
+            },
+            {
+              id: "L3Q3",
+              type: "match",
+              conceptTag: "Analisis Perilaku Beretika vs Tidak Beretika",
+              illustration: "behavior_radar",
+              prompt: "Analisis dan kelompokkan perilaku media sosial berikut ke dalam kategori yang tepat!",
+              pairs: [
+                { id: "m1", left: "Doxing (menyebar alamat/nomor pribadi orang lain untuk meneror)", right: "Tidak Beretika" },
+                { id: "m2", left: "Menegur teman lewat pesan pribadi dengan sopan saat ada salah paham", right: "Beretika" },
+                { id: "m3", left: "Flaming (memancing pertengkaran memakai komentar kasar & provokatif)", right: "Tidak Beretika" },
+                { id: "m4", left: "Membagikan info kegiatan belajar setelah memeriksa kebenarannya", right: "Beretika" }
+              ],
+              choicesPool: ["Beretika", "Tidak Beretika"],
+              hints: [
+                "Perilaku beretika menghormati privasi serta menjaga ruang komunikasi tetap aman.",
+                "Doxing dan flaming merugikan orang lain (Tidak Beretika); teguran pribadi sopan & cek fakta adalah Beretika."
+              ],
+              explanation: "Doxing dan flaming melanggar privasi serta memicu konflik. Sebaliknya, menegur secara pribadi dengan santun dan memverifikasi info adalah ciri warga digital beretika."
+            },
+            {
+              id: "L3Q4",
+              type: "mcq",
+              conceptTag: "Analisis Perilaku Beretika vs Tidak Beretika",
+              illustration: "group_chat",
+              prompt: "Di grup WhatsApp kelas, seseorang mengirim tangkapan layar curhatan pribadi seorang teman tanpa izin untuk dijadikan bahan tertawaan, lalu beberapa anggota mengirim stiker tertawa. Analisis yang paling tepat adalah...",
+              options: [
+                { id: "a", text: "Wajar saja karena grup kelas bersifat tertutup dan hanya berisi teman sendiri" },
+                { id: "b", text: "Terjadi pelanggaran privasi dan perundungan kolektif; stiker tertawa memperberat tekanan korban" },
+                { id: "c", text: "Yang keliru hanya pengirim gambar; pengirim stiker tidak berdampak apa pun" },
+                { id: "d", text: "Korban seharusnya tidak perlu punya teman agar percakapannya aman" }
+              ],
+              answer: "b",
+              hints: [
+                "Bayangkan bila curhatan pribadimu disebar tanpa izin dan ditertawakan ramai-ramai di grup kelas.",
+                "Baik penyebar tangkapan layar maupun penertawa sama-sama berkontribusi menyakiti korban."
+              ],
+              explanation: "Menyebarkan percakapan pribadi tanpa izin melanggar privasi. Reaksi menertawakan beramai-ramai membuat korban merasa terpojok dan dikucilkan secara sosial."
+            },
+            {
+              id: "L3Q5",
+              type: "slider",
+              conceptTag: "Analisis Perilaku Beretika vs Tidak Beretika",
+              illustration: "compost_comment",
+              prompt: "Siswa SMPN 1 Sukowono mengunggah karya kompos ramah lingkungan. Bima berkomentar: 'Ah paling juga proyek pencitraan biar dapet nilai bagus, norak!'. Pada skala 0 (sangat beretika) hingga 100 (sangat tidak beretika), di tingkat mana komentar Bima?",
+              min: 0,
+              max: 100,
+              step: 5,
+              initial: 50,
+              acceptMin: 75,
+              acceptMax: 100,
+              unitLabel: "Tingkat Ketidaketikaan",
+              scaleLeft: "0 · Sangat Beretika",
+              scaleRight: "100 · Sangat Tidak Beretika",
+              hints: [
+                "Komentar tersebut menuduh niat buruk tanpa bukti dan mengejek dengan kata 'norak'.",
+                "Geser ke zona tinggi (75–100) karena komentar merendahkan karya positif teman."
+              ],
+              explanation: "Komentar Bima tergolong sangat tidak beretika (75–100) karena meremehkan usaha positif, menuduh tanpa fakta, dan memakai kata ejekan yang mematahkan semangat berkarya."
+            }
+          ]
+        },
+
+        {
+          id: 4,
+          shortName: "Pulau 4",
+          title: "Puncak Kapten Bijak Digital",
+          subtitle: "Praktik Etika Bermedia Sosial",
+          questions: [
+            {
+              id: "L4Q1",
+              type: "short",
+              conceptTag: "Praktik Etika & Empati Digital",
+              illustration: "think_filter",
+              prompt: "Sebelum mengunggah status atau komentar, kita dianjurkan memakai saringan 5 pertanyaan: True (Benar), Helpful (Bermanfaat), Inspiring (Menginspirasi), Necessary (Perlu), dan Kind (Baik). Ketikkan kata 5 huruf akronim saringan tersebut!",
+              placeholder: "Ketik 5 huruf...",
+              acceptedAnswers: ["think"],
+              hints: [
+                "Kata ini berasal dari bahasa Inggris yang berarti 'berpikir'.",
+                "Gabungkan huruf awal dari True, Helpful, Inspiring, Necessary, Kind."
+              ],
+              explanation: "Prinsip THINK (True, Helpful, Inspiring, Necessary, Kind) adalah saringan praktis sebelum memposting agar setiap jejak digital kita jujur, berguna, dan santun."
+            },
+            {
+              id: "L4Q2",
+              type: "match",
+              conceptTag: "Praktik Etika & Empati Digital",
+              illustration: "cyber_shield",
+              prompt: "Urutkan langkah praktis paling tepat ketika kamu atau temanmu menerima pesan perundungan siber!",
+              pairs: [
+                { id: "m1", left: "Langkah 1 (Pertama)", right: "Tenangkan diri & jangan membalas dengan komentar kasar" },
+                { id: "m2", left: "Langkah 2 (Kedua)", right: "Simpan bukti berupa tangkapan layar (screenshot) pesan" },
+                { id: "m3", left: "Langkah 3 (Ketiga)", right: "Blokir & laporkan (report) akun pelaku ke platform" },
+                { id: "m4", left: "Langkah 4 (Keempat)", right: "Ceritakan dan minta bantuan Guru BK atau Orang Tua" }
+              ],
+              choicesPool: [
+                "Simpan bukti berupa tangkapan layar (screenshot) pesan",
+                "Ceritakan dan minta bantuan Guru BK atau Orang Tua",
+                "Tenangkan diri & jangan membalas dengan komentar kasar",
+                "Blokir & laporkan (report) akun pelaku ke platform"
+              ],
+              hints: [
+                "Jangan terpancing emosi membalas pelaku; amankan dirimu serta buktinya lebih dulu.",
+                "Urutannya: Tenangkan diri → Simpan bukti → Blokir/Laporkan → Minta bantuan Guru BK/Orang Tua."
+              ],
+              explanation: "Menghadapi cyberbullying butuh ketenangan: jangan balas amarah, simpan bukti screenshot sebelum terhapus, blokir serta laporkan akun, lalu libatkan Guru BK atau orang tua."
+            },
+            {
+              id: "L4Q3",
+              type: "mcq",
+              conceptTag: "Praktik Etika & Empati Digital",
+              illustration: "upstander_chat",
+              prompt: "Kamu melihat teman sekelasmu murung karena unggahan fotonya mendapat komentar jahat dari beberapa akun. Praktik etika digital (menjadi upstander) terbaik yang dapat kamu lakukan adalah...",
+              options: [
+                { id: "a", text: "Menuliskan balasan yang lebih kasar kepada akun pelaku agar terasa adil" },
+                { id: "b", text: "Menyebarkan tangkapan layar komentar jahat itu ke grup kelas supaya ramai" },
+                { id: "c", text: "Mengirim pesan dukungan hangat kepada temanmu, menemaninya memblokir/melapor, dan membantunya bicara ke Guru BK" },
+                { id: "d", text: "Menyuruhnya menghapus semua akun media sosial dan tidak usah ikut kegiatan apa pun" }
+              ],
+              answer: "c",
+              hints: [
+                "Upstander membela korban dengan cara yang aman, empatik, dan tidak menambah kebencian baru.",
+                "Pilih tindakan yang menenangkan korban dan mengarahkannya pada solusi pelaporan yang tepat."
+              ],
+              explanation: "Menjadi upstander berarti hadir memberi empati kepada korban, membantu menggunakan fitur blokir/lapor, serta mendampingi melapor ke Guru BK atau orang tua."
+            },
+            {
+              id: "L4Q4",
+              type: "mcq",
+              conceptTag: "Praktik Etika & Empati Digital",
+              illustration: "polite_debate",
+              prompt: "Dalam diskusi komunitas hobi daring, ada pengguna yang pendapatnya berbeda jauh dengan pendapatmu tentang suatu aturan. Kalimat tanggapan mana yang paling mempraktikkan etika bermedia sosial yang baik?",
+              options: [
+                { id: "a", text: "'Pendapat kamu aneh banget, kelihatan nggak pernah baca aturan ya?'" },
+                { id: "b", text: "'Terima kasih pendapatnya! Menurut panduan resmi bagian 2 yang saya baca, aturannya begini—bagaimana menurutmu?'" },
+                { id: "c", text: "'Terserah kamu deh, percuma diskusi sama orang keras kepala.'" },
+                { id: "d", text: "Mengirim puluhan stiker marah berturut-turut agar pendapatnya tenggelam" }
+              ],
+              answer: "b",
+              hints: [
+                "Fokuslah membahas isi argumennya secara objektif, bukan menyerang pribadi lawan bicara.",
+                "Awali dengan apresiasi, sampaikan alasan yang sopan, dan ajak berdialog."
+              ],
+              explanation: "Perbedaan pendapat di ruang digital wajar terjadi. Mengapresiasi lawan bicara, menyampaikan data dengan sopan, dan menjaga nada ramah menciptakan diskusi yang sehat."
+            },
+            {
+              id: "L4Q5",
+              type: "truefalse",
+              conceptTag: "Praktik Etika & Empati Digital",
+              illustration: "school_share",
+              prompt: "Sebelum membagikan unggahan tentang kegiatan SMPN 1 Sukowono, saya sebaiknya mengecek kebenaran isi, memastikan tidak ada data sensitif atau foto orang lain tanpa izin, dan memilih bahasa yang santun.",
+              answer: "true",
+              hints: [
+                "Gabungkan seluruh prinsip dari Level 1 hingga Level 4: kebenaran, privasi, izin, dan kesantunan.",
+                "Ketiga langkah tersebut merupakan kebiasaan emas warga digital yang bertanggung jawab."
+              ],
+              explanation: "Benar! Mengecek fakta, menjaga privasi serta izin teman, dan berbahasa santun adalah wujud nyata praktik etika bermedia sosial yang membanggakan."
+            }
+          ]
+        }
+      ]
+    };
+
+    /* =========================================================================
+       STATE PERMAINAN TUNGGAL (AUTOSAVE KE LOCALSTORAGE)
+    ========================================================================= */
+    let gameState = createEmptyState();
+    let speedTimerId = null;
+    let currentSpeedBonus = GAME_CONFIG.speedBonusMax;
+    let hintStepUsed = 0; // 0, 1, atau 2
+    let currentQuestionAnswered = false;
+    let selectedChipId = null; // Untuk tap-to-assign pada soal match
+    let currentMatchMap = {};  // targetKey -> chipText
+    let currentShuffledQuestions = [];
+    let currentShuffledMcqOptions = [];
+    let currentShuffledChips = [];
+
+    function createEmptyState() {
+      return {
+        studentName: "",
+        studentClass: "",
+        screen: "welcome", // welcome | play | levelResult | summary
+        currentLevelIdx: 0,
+        currentQuestionIdx: 0,
+        lives: GAME_CONFIG.maxLives,
+        score: 0,
+        levelStartScore: 0,
+        streak: 0,
+        maxStreak: 0,
+        unlockedBadges: [],
+        completedLevels: [], // { levelId, title, correct, total, accuracy, stars, pointsEarned }
+        history: [],         // { questionId, levelId, conceptTag, prompt, userAnswerText, correctAnswerText, isCorrect, explanation }
+        levelQuestionOrder: [],
+        levelAttemptCorrect: 0,
+        levelAttemptWrong: 0
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(GAME_CONFIG.storageKeyState, JSON.stringify(gameState));
+      } catch (e) {
+        // Abaikan jika penyimpanan dibatasi browser
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(GAME_CONFIG.storageKeyState);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && typeof parsed.studentName === "string") {
+          return parsed;
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function clearSavedState() {
+      try {
+        localStorage.removeItem(GAME_CONFIG.storageKeyState);
+      } catch (e) {}
+    }
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(GAME_CONFIG.storageKeyLeaderboard);
+        if (!raw) return [];
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToLeaderboard(entry) {
+      try {
+        const list = loadLeaderboard();
+        list.push(entry);
+        list.sort(function (a, b) { return b.score - a.score; });
+        const top5 = list.slice(0, 5);
+        localStorage.setItem(GAME_CONFIG.storageKeyLeaderboard, JSON.stringify(top5));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       WEBAUDIO EFEK SUARA RETRO RINGAN (DENGAN TOMBOL BISUKAN)
+    ========================================================================= */
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, delaySec, gainVal) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + (delaySec || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal || 0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function sfxClick() { playTone(520, 0.06, "square", 0, 0.04); }
+    function sfxCorrect() {
+      playTone(523.25, 0.1, "triangle", 0, 0.09);
+      playTone(659.25, 0.12, "triangle", 0.08, 0.09);
+      playTone(783.99, 0.16, "triangle", 0.16, 0.09);
+    }
+    function sfxWrong() {
+      playTone(260, 0.14, "sawtooth", 0, 0.06);
+      playTone(196, 0.2, "sawtooth", 0.12, 0.06);
+    }
+    function sfxFanfare() {
+      playTone(523.25, 0.12, "square", 0, 0.06);
+      playTone(659.25, 0.12, "square", 0.1, 0.06);
+      playTone(783.99, 0.12, "square", 0.2, 0.06);
+      playTone(1046.5, 0.28, "square", 0.3, 0.07);
+    }
+
+    /* =========================================================================
+       KONFETI KANVAS RINGAN (HORMATI PREFERS-REDUCED-MOTION)
+    ========================================================================= */
+    function launchConfetti() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#16a34a", "#f59e0b", "#0284c7", "#22c55e", "#eab308"];
+      const particles = [];
+      for (let i = 0; i < 64; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 8 + Math.random() * 6,
+          h: 8 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI
+        });
+      }
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.08;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (frame < 95) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       MASKOT KAPTEN ROBO-NUSA & ILUSTRASI ADEGAN SVG INLINE
+    ========================================================================= */
+    function getMascotSvg(mood) {
+      const eyeColor = mood === "encourage" ? "#f59e0b" : mood === "celebrate" ? "#4ade80" : "#38bdf8";
+      const mouthPath =
+        mood === "celebrate" ? '<path d="M24 41 H40 V45 H24 Z" fill="#4ade80"/>' :
+        mood === "thinking"  ? '<rect x="27" y="42" width="10" height="3" fill="#f59e0b"/>' :
+        mood === "encourage" ? '<rect x="25" y="42" width="14" height="3" fill="#fbbf24"/>' :
+                               '<path d="M25 41 H39 V44 H25 Z" fill="#38bdf8"/>';
+
+      return `
+        <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Kapten Robo-Nusa">
+          <!-- Antena daun petualang -->
+          <rect x="30" y="3" width="4" height="8" fill="#1e3a2f"/>
+          <path d="M34 3 C41 2 43 8 36 10 Z" fill="#16a34a" stroke="#1e3a2f" stroke-width="2"/>
+          <!-- Topi Kapten Petualang -->
+          <rect x="14" y="10" width="36" height="10" rx="2" fill="#15803d" stroke="#1e3a2f" stroke-width="2.5"/>
+          <rect x="10" y="18" width="44" height="5" rx="2" fill="#d97706" stroke="#1e3a2f" stroke-width="2"/>
+          <!-- Kepala Robot Retro -->
+          <rect x="14" y="23" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#1e3a2f" stroke-width="2.5"/>
+          <!-- Visor LED -->
+          <rect x="19" y="28" width="26" height="10" rx="2" fill="#0f172a"/>
+          <rect x="23" y="31" width="5" height="5" fill="${eyeColor}"/>
+          <rect x="36" y="31" width="5" height="5" fill="${eyeColor}"/>
+          ${mouthPath}
+          <!-- Badan & Lencana Kompas -->
+          <rect x="19" y="49" width="26" height="11" rx="2" fill="#0284c7" stroke="#1e3a2f" stroke-width="2.5"/>
+          <circle cx="32" cy="54.5" r="3.5" fill="#fef08a" stroke="#1e3a2f" stroke-width="1.5"/>
+        </svg>
+      `;
+    }
+
+    function getScenarioIllustration(key) {
+      const scenes = {
+        social_post: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <path d="M0 150 Q90 128 180 148 T360 140 V190 H0 Z" fill="#bbf7d0"/>
+            <rect x="44" y="24" width="272" height="142" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <circle cx="72" cy="48" r="13" fill="#16a34a"/>
+            <rect x="94" y="40" width="110" height="8" rx="3" fill="#1e3a2f"/>
+            <rect x="94" y="53" width="70" height="6" rx="3" fill="#94a3b8"/>
+            <rect x="60" y="72" width="240" height="58" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+            <polygon points="88,120 124,86 156,120" fill="#22c55e"/>
+            <polygon points="138,120 176,82 218,120" fill="#15803d"/>
+            <circle cx="246" cy="92" r="10" fill="#f59e0b"/>
+            <rect x="60" y="138" width="66" height="16" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+            <text x="93" y="150" text-anchor="middle" font-size="9" font-weight="700" fill="#14532d">KOMENTAR</text>
+            <rect x="134" y="138" width="64" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="166" y="150" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">BAGIKAN</text>
+          </svg>`,
+        study_group: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f0fdf4"/>
+            <rect x="40" y="26" width="280" height="138" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="58" y="42" width="244" height="24" rx="5" fill="#15803d"/>
+            <text x="72" y="58" font-size="11" font-weight="700" fill="#ffffff">Grup Diskusi IPA &amp; Prakarya Kelas IX</text>
+            <rect x="62" y="78" width="175" height="28" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="72" y="96" font-size="10" font-weight="700" fill="#14532d">Video eksperimen sudah diunggah!</text>
+            <rect x="124" y="114" width="174" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="134" y="132" font-size="10" font-weight="700" fill="#0369a1">Terima kasih, batas belajar jam 20.30</text>
+          </svg>`,
+        night_scroll: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#1e293b"/>
+            <circle cx="290" cy="42" r="18" fill="#fef08a"/>
+            <circle cx="298" cy="38" r="16" fill="#1e293b"/>
+            <rect x="128" y="26" width="104" height="142" rx="12" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+            <rect x="138" y="40" width="84" height="106" rx="4" fill="#38bdf8"/>
+            <text x="180" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">01:00</text>
+            <rect x="148" y="84" width="64" height="18" rx="3" fill="#ffffff"/>
+            <rect x="148" y="108" width="64" height="18" rx="3" fill="#ffffff"/>
+            <text x="58" y="102" font-size="11" font-weight="700" fill="#fbbf24">Zzz...</text>
+          </svg>`,
+        balance_scale: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f5f9f2"/>
+            <line x1="180" y1="36" x2="180" y2="156" stroke="#1e3a2f" stroke-width="5"/>
+            <rect x="134" y="152" width="92" height="12" rx="4" fill="#1e3a2f"/>
+            <line x1="84" y1="62" x2="276" y2="62" stroke="#1e3a2f" stroke-width="4"/>
+            <rect x="46" y="78" width="86" height="44" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+            <text x="89" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">POSITIF</text>
+            <rect x="228" y="78" width="86" height="44" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+            <text x="271" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#7f1d1d">NEGATIF</text>
+          </svg>`,
+        digital_footprint: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#fef3c7"/>
+            <path d="M0 144 Q180 120 360 144 V190 H0 Z" fill="#fde68a"/>
+            <rect x="52" y="28" width="144" height="84" rx="8" fill="#ffffff" stroke="#1e3a2f" stroke-width="2.5"/>
+            <text x="64" y="54" font-size="10" font-weight="700" fill="#b91c1c">[Komentar Dihapus]</text>
+            <rect x="64" y="68" width="114" height="8" rx="3" fill="#cbd5e1"/>
+            <rect x="208" y="54" width="110" height="92" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+            <text x="263" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">SCREENSHOT</text>
+            <text x="263" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">TERSIMPAN!</text>
+          </svg>`,
+        privacy_card: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <rect x="54" y="28" width="252" height="134" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="54" y="28" width="252" height="28" rx="6" fill="#0284c7"/>
+            <text x="180" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">KARTU PELAJAR</text>
+            <rect x="72" y="70" width="54" height="68" rx="6" fill="#dcfce7" stroke="#1e3a2f" stroke-width="2"/>
+            <circle cx="99" cy="94" r="11" fill="#15803d"/>
+            <rect x="140" y="72" width="145" height="14" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="146" y="83" font-size="9" font-weight="700" fill="#7f1d1d">NISN: 0098765432</text>
+            <rect x="140" y="94" width="145" height="14" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="146" y="105" font-size="9" font-weight="700" fill="#7f1d1d">Alamat: Jl. Melati No. 12</text>
+            <rect x="140" y="116" width="145" height="14" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="146" y="127" font-size="9" font-weight="700" fill="#7f1d1d">Tgl Lahir: 14-05-2011</text>
+          </svg>`,
+        secret_photo: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f0fdf4"/>
+            <rect x="86" y="24" width="188" height="142" rx="12" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <circle cx="180" cy="78" r="24" fill="#fde68a" stroke="#1e3a2f" stroke-width="2"/>
+            <path d="M168 76 Q173 80 178 76 M183 76 Q188 80 193 76" stroke="#1e3a2f" stroke-width="2" fill="none"/>
+            <rect x="116" y="116" width="128" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="180" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">TANPA IZIN TEMAN?</text>
+          </svg>`,
+        phishing_alert: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#fef3c7"/>
+            <rect x="44" y="26" width="272" height="138" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <polygon points="82,50 104,90 60,90" fill="#f59e0b" stroke="#1e3a2f" stroke-width="2"/>
+            <text x="82" y="83" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a2f">!</text>
+            <text x="118" y="66" font-size="11" font-weight="700" fill="#b91c1c">SEBARKAN SEKARANG!</text>
+            <text x="118" y="84" font-size="10" fill="#466053">Klik tautan &amp; isi password akun...</text>
+            <rect x="64" y="108" width="232" height="34" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="180" y="129" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Cek Sumber · Cek Tanggal · Jangan Asal Klik</text>
+          </svg>`,
+        creator_credit: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f5f9f2"/>
+            <rect x="52" y="26" width="256" height="138" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="74" y="44" width="212" height="72" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <circle cx="122" cy="80" r="18" fill="#22c55e"/>
+            <rect x="158" y="66" width="106" height="12" rx="3" fill="#15803d"/>
+            <rect x="158" y="86" width="80" height="10" rx="3" fill="#86efac"/>
+            <text x="180" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a2f">Sumber: Karya Ilustrator Asli (Beri Kredit)</text>
+          </svg>`,
+        otp_shield: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <path d="M180 24 L250 48 V98 C250 136 216 158 180 170 C144 158 110 136 110 98 V48 Z" fill="#15803d" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="134" y="76" width="92" height="36" rx="6" fill="#ffffff" stroke="#1e3a2f" stroke-width="2"/>
+            <text x="180" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">OTP: ****** </text>
+            <text x="180" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">RAHASIA PRIBADI</text>
+          </svg>`,
+        talent_comment: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#fef3c7"/>
+            <rect x="40" y="24" width="280" height="142" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="58" y="40" width="110" height="110" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="113" y="98" text-anchor="middle" font-size="24">🎤</text>
+            <rect x="182" y="44" width="122" height="44" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+            <text x="192" y="64" font-size="10" font-weight="700" fill="#7f1d1d">"Muka kamu aneh!"</text>
+            <text x="192" y="79" font-size="9" fill="#991b1b">Ayo ejek bareng-bareng</text>
+            <rect x="182" y="102" width="122" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="243" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#466053">Analisis Perilaku</text>
+          </svg>`,
+        repost_chain: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f5f9f2"/>
+            <rect x="34" y="60" width="84" height="70" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+            <text x="76" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#7f1d1d">FITNAH</text>
+            <line x1="122" y1="95" x2="148" y2="95" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="152" y="60" width="84" height="70" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <text x="194" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">LIKE &amp;</text>
+            <text x="194" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">REPOST</text>
+            <line x1="240" y1="95" x2="266" y2="95" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="270" y="52" width="60" height="86" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+            <text x="300" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#7f1d1d">VIRAL!</text>
+          </svg>`,
+        behavior_radar: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <circle cx="180" cy="95" r="68" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <circle cx="180" cy="95" r="42" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="180" y1="27" x2="180" y2="163" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="112" y1="95" x2="248" y2="95" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="90" y="99" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">BERETIKA</text>
+            <text x="270" y="99" text-anchor="start" font-size="10" font-weight="700" fill="#b91c1c">TIDAK</text>
+            <circle cx="180" cy="95" r="7" fill="#0284c7"/>
+          </svg>`,
+        group_chat: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f0fdf4"/>
+            <rect x="52" y="22" width="256" height="146" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="52" y="22" width="256" height="28" rx="6" fill="#15803d"/>
+            <text x="68" y="40" font-size="11" font-weight="700" fill="#ffffff">Grup Kelas IX (32 Anggota)</text>
+            <rect x="70" y="62" width="186" height="40" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="80" y="80" font-size="9.5" font-weight="700" fill="#7f1d1d">[Screenshot chat pribadi disebar]</text>
+            <text x="80" y="94" font-size="9.5" fill="#991b1b">"Haha lucu banget sih dia!"</text>
+            <rect x="130" y="114" width="160" height="34" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <text x="210" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Bagaimana analisismu?</text>
+          </svg>`,
+        compost_comment: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f5f9f2"/>
+            <rect x="44" y="24" width="272" height="142" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="62" y="40" width="236" height="52" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="180" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Karya Kompos Hijau SMPN 1 Sukowono</text>
+            <text x="180" y="79" text-anchor="middle" font-size="9.5" fill="#166534">Prestasi Inovasi Lingkungan Siswa</text>
+            <rect x="62" y="106" width="236" height="44" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+            <text x="74" y="125" font-size="9.5" font-weight="700" fill="#7f1d1d">Bima: "Paling proyek pencitraan biar dapet</text>
+            <text x="74" y="139" font-size="9.5" font-weight="700" fill="#7f1d1d">nilai bagus, norak!"</text>
+          </svg>`,
+        think_filter: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <rect x="42" y="34" width="276" height="122" rx="12" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <text x="180" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0284c7">SARINGAN SEBELUM POSTING</text>
+            <text x="180" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a2f">True · Helpful · Inspiring · Necessary · Kind</text>
+            <rect x="115" y="118" width="130" height="24" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="180" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">? ? ? ? ?</text>
+          </svg>`,
+        cyber_shield: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f0fdf4"/>
+            <rect x="46" y="28" width="268" height="134" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <text x="180" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">PROTOKOL HADAPI CYBERBULLYING</text>
+            <rect x="64" y="74" width="50" height="58" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="89" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">1</text>
+            <rect x="124" y="74" width="50" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="149" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">2</text>
+            <rect x="184" y="74" width="50" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="209" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">3</text>
+            <rect x="244" y="74" width="50" height="58" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="269" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">4</text>
+          </svg>`,
+        upstander_chat: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#fef3c7"/>
+            <rect x="48" y="26" width="264" height="138" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <circle cx="96" cy="95" r="24" fill="#e2e8f0" stroke="#1e3a2f" stroke-width="2"/>
+            <text x="96" y="102" text-anchor="middle" font-size="20">😔</text>
+            <rect x="136" y="54" width="156" height="44" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="148" y="73" font-size="9.5" font-weight="700" fill="#14532d">"Aku temani ya, ayo kita</text>
+            <text x="148" y="88" font-size="9.5" font-weight="700" fill="#14532d">blokir &amp; cerita ke Guru BK!"</text>
+            <text x="214" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#0284c7">JADI UPSTANDER PEDULI</text>
+          </svg>`,
+        polite_debate: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#e0f2fe"/>
+            <rect x="44" y="30" width="272" height="130" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <rect x="64" y="48" width="144" height="36" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+            <text x="136" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Pendapat A (Berbeda)</text>
+            <rect x="136" y="98" width="160" height="42" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="216" y="123" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">Tanggapan Santunmu?</text>
+          </svg>`,
+        school_share: `
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="190" fill="#f0fdf4"/>
+            <rect x="44" y="24" width="272" height="142" rx="10" fill="#ffffff" stroke="#1e3a2f" stroke-width="3"/>
+            <text x="180" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">SMPN 1 SUKOWONO · WARGA DIGITAL BIJAK</text>
+            <rect x="70" y="72" width="220" height="22" rx="4" fill="#dcfce7"/>
+            <text x="82" y="87" font-size="10" font-weight="700" fill="#14532d">✔ Cek Kebenaran Fakta</text>
+            <rect x="70" y="100" width="220" height="22" rx="4" fill="#e0f2fe"/>
+            <text x="82" y="115" font-size="10" font-weight="700" fill="#0369a1">✔ Jaga Privasi &amp; Izin Foto</text>
+            <rect x="70" y="128" width="220" height="22" rx="4" fill="#fef3c7"/>
+            <text x="82" y="143" font-size="10" font-weight="700" fill="#78350f">✔ Bahasa Sopan &amp; Empatik</text>
+          </svg>`
+      };
+      return scenes[key] || scenes.social_post;
+    }
+
+    /* =========================================================================
+       UTILITAS ACAK & NORMALISASI
+    ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getStreakMultiplier(streak) {
+      if (streak >= 5) return 3;
+      if (streak >= 3) return 2;
+      return 1;
+    }
+
+    function calculateStars(accuracy) {
+      if (accuracy >= 0.999) return 3;
+      if (accuracy >= 0.8) return 2;
+      if (accuracy >= GAME_CONFIG.passingThreshold) return 1;
+      return 0;
+    }
+
+    function starsText(count) {
+      let s = "";
+      for (let i = 0; i < 3; i++) {
+        s += i < count ? "★" : "☆";
+      }
+      return s;
+    }
+
+    /* =========================================================================
+       RENDERER LAYAR & HUD
+    ========================================================================= */
+    const elWelcome = document.getElementById("screenWelcome");
+    const elPlay = document.getElementById("screenPlay");
+    const elLevelResult = document.getElementById("screenLevelResult");
+    const elSummary = document.getElementById("screenSummary");
+
+    function showScreen(screenName) {
+      gameState.screen = screenName;
+      elWelcome.classList.toggle("hidden", screenName !== "welcome");
+      elPlay.classList.toggle("hidden", screenName !== "play");
+      elLevelResult.classList.toggle("hidden", screenName !== "levelResult");
+      elSummary.classList.toggle("hidden", screenName !== "summary");
+
+      const restartBtn = document.getElementById("btnRestartTop");
+      restartBtn.classList.toggle("hidden", screenName === "welcome");
+
+      updateHud();
+      saveState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHud() {
+      document.getElementById("hudScore").textContent = String(gameState.score);
+      document.getElementById("hudStreak").textContent = String(gameState.streak);
+      const mult = getStreakMultiplier(gameState.streak);
+      document.getElementById("hudMultiplier").textContent = "x" + mult;
+
+      const heartsWrap = document.getElementById("hudHearts");
+      let heartsHtml = "";
+      for (let i = 0; i < GAME_CONFIG.maxLives; i++) {
+        heartsHtml += i < gameState.lives ? "❤️" : "🤍";
+      }
+      heartsWrap.textContent = heartsHtml;
+      heartsWrap.setAttribute("aria-label", gameState.lives + " dari " + GAME_CONFIG.maxLives + " nyawa tersisa");
+    }
+
+    function renderLeaderboard(listEl) {
+      const top5 = loadLeaderboard();
+      if (!top5.length) {
+        listEl.innerHTML = '<li class="leaderboard-row" style="color:var(--ink-muted);">Belum ada catatan skor. Jadilah petualang pertama!</li>';
+        return;
+      }
+      listEl.innerHTML = top5.map(function (item, idx) {
+        return '<li class="leaderboard-row">' +
+          '<div><strong>#' + (idx + 1) + ' ' + escapeHtml(item.name) + '</strong> <span style="color:var(--ink-muted);font-size:0.84rem;">(' + escapeHtml(item.cls || "-") + ' · ' + escapeHtml(item.date) + ')</span></div>' +
+          '<div class="tabular-nums" style="font-weight:700;color:var(--accent-green);">' + item.score + ' pts</div>' +
+        '</li>';
+      }).join("");
+    }
+
+    function initStaticContent() {
+      document.getElementById("brandIcon").innerHTML = getMascotSvg("happy");
+      document.getElementById("welcomeMascot").innerHTML = getMascotSvg("happy");
+      document.getElementById("schoolSubtitle").textContent = GAME_CONFIG.schoolName + " · " + GAME_CONFIG.subject;
+      document.getElementById("metaSchool").textContent = GAME_CONFIG.schoolName;
+      document.getElementById("metaGrade").textContent = GAME_CONFIG.gradePhase;
+      document.getElementById("metaSubject").textContent = GAME_CONFIG.subject;
+
+      const objList = document.getElementById("objectivesList");
+      objList.innerHTML = GAME_CONFIG.learningObjectives.map(function (o) {
+        return "<li>" + escapeHtml(o) + "</li>";
+      }).join("");
+
+      renderLeaderboard(document.getElementById("welcomeLeaderboard"));
+
+      const saved = loadState();
+      if (saved && saved.studentName && (saved.screen === "play" || saved.screen === "levelResult")) {
+        document.getElementById("inputStudentName").value = saved.studentName;
+        document.getElementById("inputStudentClass").value = saved.studentClass || "";
+        document.getElementById("btnResumeGame").classList.remove("hidden");
+      }
+    }
+
+    /* =========================================================================
+       LOGIKA LENCANA & TOAST
+    ========================================================================= */
+    let toastTimer = null;
+    function unlockBadge(badgeId) {
+      if (gameState.unlockedBadges.indexOf(badgeId) !== -1) return;
+      const badge = GAME_CONFIG.badges.find(function (b) { return b.id === badgeId; });
+      if (!badge) return;
+      gameState.unlockedBadges.push(badgeId);
+      saveState();
+
+      const toast = document.getElementById("badgeToast");
+      document.getElementById("toastIcon").textContent = badge.icon;
+      document.getElementById("toastTitle").textContent = badge.title;
+      document.getElementById("toastDesc").textContent = badge.desc;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.add("hidden");
+      }, 3600);
+    }
+
+    /* =========================================================================
+       LOGIKA LEVEL & TANTANGAN
+    ========================================================================= */
+    function renderLevelMap() {
+      const track = document.getElementById("levelMapTrack");
+      track.innerHTML = GAME_CONFIG.levels.map(function (lvl, idx) {
+        const doneObj = gameState.completedLevels.find(function (c) { return c.levelId === lvl.id; });
+        let cls = "map-node";
+        let statusStr = "Terkunci";
+        if (idx === gameState.currentLevelIdx) {
+          cls += " active";
+          statusStr = "Aktif";
+        } else if (doneObj) {
+          cls += " done";
+          statusStr = starsText(doneObj.stars);
+        } else {
+          cls += " locked";
+        }
+        return '<div class="' + cls + '">' +
+          '<div class="map-node-head"><span>' + escapeHtml(lvl.shortName) + '</span><span>' + statusStr + '</span></div>' +
+          '<div class="map-node-title">' + escapeHtml(lvl.title) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function startLevel(levelIdx) {
+      const lvl = GAME_CONFIG.levels[levelIdx];
+      gameState.currentLevelIdx = levelIdx;
+      gameState.currentQuestionIdx = 0;
+      gameState.lives = GAME_CONFIG.maxLives;
+      gameState.levelStartScore = gameState.score;
+      gameState.levelAttemptCorrect = 0;
+      gameState.levelAttemptWrong = 0;
+      // Hapus riwayat attempt lama level ini jika siswa mengulang level agar statistik akurat
+      gameState.history = gameState.history.filter(function (h) { return h.levelId !== lvl.id; });
+
+      currentShuffledQuestions = shuffleArray(lvl.questions);
+      gameState.levelQuestionOrder = currentShuffledQuestions.map(function (q) { return q.id; });
+      showScreen("play");
+      renderCurrentQuestion();
+    }
+
+    function startSpeedTimer() {
+      stopSpeedTimer();
+      currentSpeedBonus = GAME_CONFIG.speedBonusMax;
+      updateSpeedDisplay();
+      const stepMs = Math.floor((GAME_CONFIG.speedWindowSec * 1000) / GAME_CONFIG.speedBonusMax);
+      speedTimerId = setInterval(function () {
+        if (currentSpeedBonus > 0 && !currentQuestionAnswered) {
+          currentSpeedBonus--;
+          updateSpeedDisplay();
+        } else if (currentSpeedBonus <= 0) {
+          stopSpeedTimer();
+        }
+      }, stepMs);
+    }
+
+    function stopSpeedTimer() {
+      if (speedTimerId) {
+        clearInterval(speedTimerId);
+        speedTimerId = null;
+      }
+    }
+
+    function updateSpeedDisplay() {
+      const el = document.getElementById("playSpeedTimer");
+      const effectiveCap = hintStepUsed === 0 ? currentSpeedBonus : hintStepUsed === 1 ? Math.min(currentSpeedBonus, 2) : 0;
+      el.textContent = "+" + effectiveCap;
+    }
+
+    function renderCurrentQuestion() {
+      renderLevelMap();
+      const lvl = GAME_CONFIG.levels[gameState.currentLevelIdx];
+      if (!currentShuffledQuestions.length || currentShuffledQuestions.length !== lvl.questions.length) {
+        if (Array.isArray(gameState.levelQuestionOrder) && gameState.levelQuestionOrder.length === lvl.questions.length) {
+          currentShuffledQuestions = gameState.levelQuestionOrder
+            .map(function (qid) { return lvl.questions.find(function (qq) { return qq.id === qid; }); })
+            .filter(Boolean);
+        }
+        if (currentShuffledQuestions.length !== lvl.questions.length) {
+          currentShuffledQuestions = shuffleArray(lvl.questions);
+          gameState.levelQuestionOrder = currentShuffledQuestions.map(function (qq) { return qq.id; });
+        }
+      }
+      const q = currentShuffledQuestions[gameState.currentQuestionIdx];
+
+      currentQuestionAnswered = false;
+      hintStepUsed = 0;
+      selectedChipId = null;
+      currentMatchMap = {};
+
+      document.getElementById("playLevelTag").textContent = "Level " + lvl.id + " dari " + GAME_CONFIG.levels.length;
+      document.getElementById("playConceptTag").textContent = q.conceptTag;
+      document.getElementById("playLevelTitle").textContent = lvl.title;
+      document.getElementById("playQCounter").textContent = (gameState.currentQuestionIdx + 1) + " / " + currentShuffledQuestions.length;
+
+      const pct = Math.round((gameState.currentQuestionIdx / currentShuffledQuestions.length) * 100);
+      document.getElementById("playProgressFill").style.width = pct + "%";
+      document.getElementById("playProgressBar").setAttribute("aria-valuenow", String(pct));
+
+      document.getElementById("sceneIllustration").innerHTML = getScenarioIllustration(q.illustration);
+      document.getElementById("playMascot").innerHTML = getMascotSvg("thinking");
+      document.getElementById("playMascotNote").textContent = "Analisis dengan tenang ya, " + gameState.studentName + "!";
+      document.getElementById("questionText").textContent = q.prompt;
+
+      // Reset tombol aksi, hint, feedback
+      const hintBtn = document.getElementById("btnHint");
+      hintBtn.disabled = false;
+      document.getElementById("btnHintLabel").textContent = "Petunjuk 1";
+      document.getElementById("hintBox").classList.add("hidden");
+      document.getElementById("hintBox").innerHTML = "";
+      document.getElementById("feedbackBox").classList.add("hidden");
+      document.getElementById("feedbackBox").innerHTML = "";
+      document.getElementById("btnNextQuestion").classList.add("hidden");
+
+      const submitBtn = document.getElementById("btnSubmitAnswer");
+      const area = document.getElementById("challengeInteractiveArea");
+      area.innerHTML = "";
+
+      if (q.type === "mcq") {
+        submitBtn.classList.add("hidden");
+        currentShuffledMcqOptions = shuffleArray(q.options);
+        const letters = ["A", "B", "C", "D"];
+        const list = document.createElement("div");
+        list.className = "options-list";
+        currentShuffledMcqOptions.forEach(function (opt, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.setAttribute("data-opt-id", opt.id);
+          btn.innerHTML = '<span class="option-key">' + letters[idx] + '</span><span>' + escapeHtml(opt.text) + '</span>';
+          btn.addEventListener("click", function () {
+            if (currentQuestionAnswered) return;
+            evaluateMcq(q, opt.id, opt.text);
+          });
+          list.appendChild(btn);
+        });
+        area.appendChild(list);
+      } else if (q.type === "truefalse") {
+        submitBtn.classList.add("hidden");
+        const grid = document.createElement("div");
+        grid.className = "tf-grid";
+
+        const btnTrue = document.createElement("button");
+        btnTrue.type = "button";
+        btnTrue.className = "btn option-btn tf-btn";
+        btnTrue.setAttribute("data-tf", "true");
+        btnTrue.innerHTML = '<span aria-hidden="true">✔</span><span>BENAR</span>';
+        btnTrue.addEventListener("click", function () {
+          if (currentQuestionAnswered) return;
+          evaluateTrueFalse(q, "true");
+        });
+
+        const btnFalse = document.createElement("button");
+        btnFalse.type = "button";
+        btnFalse.className = "btn option-btn tf-btn";
+        btnFalse.setAttribute("data-tf", "false");
+        btnFalse.innerHTML = '<span aria-hidden="true">✖</span><span>SALAH</span>';
+        btnFalse.addEventListener("click", function () {
+          if (currentQuestionAnswered) return;
+          evaluateTrueFalse(q, "false");
+        });
+
+        grid.appendChild(btnTrue);
+        grid.appendChild(btnFalse);
+        area.appendChild(grid);
+      } else if (q.type === "short") {
+        submitBtn.classList.remove("hidden");
+        const wrap = document.createElement("div");
+        wrap.innerHTML =
+          '<label class="field-label" for="shortAnswerInput">Jawaban Singkatmu:</label>' +
+          '<input id="shortAnswerInput" class="text-input" type="text" placeholder="' + escapeHtml(q.placeholder || "Ketik jawaban...") + '" autocomplete="off" />';
+        area.appendChild(wrap);
+        const inp = document.getElementById("shortAnswerInput");
+        inp.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" && !currentQuestionAnswered) {
+            ev.preventDefault();
+            evaluateShort(q);
+          }
+        });
+        setTimeout(function () { inp.focus(); }, 60);
+      } else if (q.type === "slider") {
+        submitBtn.classList.remove("hidden");
+        const box = document.createElement("div");
+        box.className = "slider-box";
+        box.innerHTML =
+          '<div class="slider-readout">' +
+            '<span style="font-weight:700;">' + escapeHtml(q.unitLabel) + '</span>' +
+            '<span class="slider-val" id="sliderValueNum">' + q.initial + '</span>' +
+          '</div>' +
+          '<input id="sliderRangeInput" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + q.initial + '" aria-label="' + escapeHtml(q.unitLabel) + '" />' +
+          '<div class="slider-scale"><span>' + escapeHtml(q.scaleLeft) + '</span><span>' + escapeHtml(q.scaleRight) + '</span></div>';
+        area.appendChild(box);
+        const rng = document.getElementById("sliderRangeInput");
+        rng.addEventListener("input", function () {
+          document.getElementById("sliderValueNum").textContent = rng.value;
+        });
+      } else if (q.type === "match") {
+        submitBtn.classList.remove("hidden");
+        renderMatchChallenge(q, area);
+      }
+
+      startSpeedTimer();
+    }
+
+    function renderMatchChallenge(q, container) {
+      // Kumpulkan chip dari pasangan (jika choicesPool hanya kategori berulang, siapkan chip unik per pasangan agar bisa dipasangkan 1-1 atau ketuk kategori)
+      const uniqueChoices = q.choicesPool.length < q.pairs.length;
+      if (uniqueChoices) {
+        // Mode kategori: setiap target dapat memilih dari pilihan kategori yang tersedia (seret atau ketuk)
+        currentShuffledChips = q.choicesPool.map(function (c, i) {
+          return { cid: "cat_" + i, text: c, reusable: true };
+        });
+      } else {
+        currentShuffledChips = shuffleArray(q.pairs.map(function (p, i) {
+          return { cid: "chip_" + i, text: p.right, reusable: false };
+        }));
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "match-area";
+
+      const guide = document.createElement("div");
+      guide.style.fontSize = "0.86rem";
+      guide.style.color = "var(--ink-muted)";
+      guide.innerHTML = "<strong>Cara menjawab:</strong> Seret kartu jawaban ke kotak tujuan, atau <strong>ketuk kartu</strong> lalu <strong>ketuk kotak tujuan</strong>.";
+      wrap.appendChild(guide);
+
+      const bank = document.createElement("div");
+      bank.className = "match-bank";
+      bank.id = "matchBank";
+      wrap.appendChild(bank);
+
+      const targets = document.createElement("div");
+      targets.className = "match-targets";
+      q.pairs.forEach(function (pair) {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.innerHTML = '<div class="match-prompt">' + escapeHtml(pair.left) + '</div>';
+
+        const slot = document.createElement("button");
+        slot.type = "button";
+        slot.className = "drop-slot";
+        slot.setAttribute("data-pair-id", pair.id);
+        slot.textContent = "Pilih atau letakkan jawaban...";
+
+        slot.addEventListener("dragover", function (ev) {
+          if (!currentQuestionAnswered) ev.preventDefault();
+        });
+        slot.addEventListener("drop", function (ev) {
+          if (currentQuestionAnswered) return;
+          ev.preventDefault();
+          const cid = ev.dataTransfer.getData("text/plain");
+          assignChipToPair(q, cid, pair.id);
+        });
+        slot.addEventListener("click", function () {
+          if (currentQuestionAnswered) return;
+          if (selectedChipId) {
+            assignChipToPair(q, selectedChipId, pair.id);
+          } else if (currentMatchMap[pair.id]) {
+            delete currentMatchMap[pair.id];
+            sfxClick();
+            refreshMatchUi(q);
+          }
+        });
+
+        row.appendChild(slot);
+        targets.appendChild(row);
+      });
+
+      wrap.appendChild(targets);
+      container.appendChild(wrap);
+      refreshMatchUi(q);
+    }
+
+    function assignChipToPair(q, cid, pairId) {
+      const chip = currentShuffledChips.find(function (c) { return c.cid === cid; });
+      if (!chip) return;
+      if (!chip.reusable) {
+        // Lepas dari pasangan lain jika ada
+        Object.keys(currentMatchMap).forEach(function (k) {
+          if (currentMatchMap[k] && currentMatchMap[k].cid === cid) {
+            delete currentMatchMap[k];
+          }
+        });
+      }
+      currentMatchMap[pairId] = chip;
+      selectedChipId = null;
+      sfxClick();
+      refreshMatchUi(q);
+    }
+
+    function refreshMatchUi(q) {
+      const bank = document.getElementById("matchBank");
+      if (!bank) return;
+      bank.innerHTML = "";
+
+      const usedNonReusable = Object.values(currentMatchMap)
+        .filter(function (c) { return c && !c.reusable; })
+        .map(function (c) { return c.cid; });
+
+      currentShuffledChips.forEach(function (chip) {
+        if (!chip.reusable && usedNonReusable.indexOf(chip.cid) !== -1) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "drag-chip" + (selectedChipId === chip.cid ? " selected" : "");
+        btn.draggable = !currentQuestionAnswered;
+        btn.textContent = chip.text;
+        btn.addEventListener("dragstart", function (ev) {
+          ev.dataTransfer.setData("text/plain", chip.cid);
+        });
+        btn.addEventListener("click", function () {
+          if (currentQuestionAnswered) return;
+          selectedChipId = selectedChipId === chip.cid ? null : chip.cid;
+          sfxClick();
+          refreshMatchUi(q);
+        });
+        bank.appendChild(btn);
+      });
+
+      if (!bank.children.length) {
+        bank.innerHTML = '<span style="font-size:0.84rem;color:var(--ink-muted);align-self:center;">Semua kartu sudah ditempatkan. Ketuk kotak tujuan jika ingin mengganti.</span>';
+      }
+
+      q.pairs.forEach(function (pair) {
+        const slot = document.querySelector('.drop-slot[data-pair-id="' + pair.id + '"]');
+        if (!slot) return;
+        const assigned = currentMatchMap[pair.id];
+        if (assigned) {
+          slot.classList.add("filled");
+          slot.innerHTML = '<span>' + escapeHtml(assigned.text) + '</span><span aria-hidden="true" style="font-size:0.78rem;">✕</span>';
+        } else {
+          slot.classList.remove("filled");
+          slot.textContent = "Pilih atau letakkan jawaban...";
+        }
+      });
+    }
+
+    /* =========================================================================
+       EVALUASI JAWABAN & PEMBERIAN SKOR
+    ========================================================================= */
+    function evaluateMcq(q, chosenId, chosenText) {
+      const correctOpt = q.options.find(function (o) { return o.id === q.answer; });
+      const isCorrect = chosenId === q.answer;
+
+      document.querySelectorAll(".option-btn[data-opt-id]").forEach(function (btn) {
+        btn.disabled = true;
+        const oid = btn.getAttribute("data-opt-id");
+        if (oid === q.answer) btn.classList.add("is-correct");
+        else if (oid === chosenId && !isCorrect) btn.classList.add("is-wrong");
+      });
+
+      finalizeAnswer(q, isCorrect, chosenText, correctOpt ? correctOpt.text : "");
+    }
+
+    function evaluateTrueFalse(q, chosenVal) {
+      const isCorrect = chosenVal === q.answer;
+      document.querySelectorAll(".option-btn[data-tf]").forEach(function (btn) {
+        btn.disabled = true;
+        const val = btn.getAttribute("data-tf");
+        if (val === q.answer) btn.classList.add("is-correct");
+        else if (val === chosenVal && !isCorrect) btn.classList.add("is-wrong");
+      });
+      finalizeAnswer(
+        q,
+        isCorrect,
+        chosenVal === "true" ? "BENAR" : "SALAH",
+        q.answer === "true" ? "BENAR" : "SALAH"
+      );
+    }
+
+    function evaluateShort(q) {
+      const inp = document.getElementById("shortAnswerInput");
+      const raw = (inp.value || "").trim();
+      if (!raw) {
+        showInlineWarning("Ketikkan jawabanmu terlebih dahulu ya!");
+        return;
+      }
+      inp.disabled = true;
+      const norm = raw.toLowerCase().replace(/\s+/g, " ");
+      const isCorrect = q.acceptedAnswers.some(function (ans) {
+        return norm === ans.toLowerCase();
+      });
+      finalizeAnswer(q, isCorrect, raw, q.acceptedAnswers[0].toUpperCase());
+    }
+
+    function evaluateSlider(q) {
+      const rng = document.getElementById("sliderRangeInput");
+      const val = Number(rng.value);
+      rng.disabled = true;
+      const isCorrect = val >= q.acceptMin && val <= q.acceptMax;
+      finalizeAnswer(
+        q,
+        isCorrect,
+        String(val),
+        q.acceptMin + " s.d. " + q.acceptMax
+      );
+    }
+
+    function evaluateMatch(q) {
+      const allFilled = q.pairs.every(function (p) { return Boolean(currentMatchMap[p.id]); });
+      if (!allFilled) {
+        showInlineWarning("Lengkapi seluruh kotak pasangan terlebih dahulu sebelum mengirim!");
+        return;
+      }
+      let correctCount = 0;
+      const userParts = [];
+      const keyParts = [];
+
+      q.pairs.forEach(function (p) {
+        const chosen = currentMatchMap[p.id] ? currentMatchMap[p.id].text : "";
+        const ok = chosen === p.right;
+        if (ok) correctCount++;
+        userParts.push(p.left + " → " + chosen);
+        keyParts.push(p.left + " → " + p.right);
+
+        const slot = document.querySelector('.drop-slot[data-pair-id="' + p.id + '"]');
+        if (slot) {
+          slot.disabled = true;
+          slot.classList.add(ok ? "slot-correct" : "slot-wrong");
+        }
+      });
+
+      document.querySelectorAll(".drag-chip").forEach(function (c) { c.disabled = true; });
+      const isCorrect = correctCount === q.pairs.length;
+      finalizeAnswer(q, isCorrect, userParts.join(" | "), keyParts.join(" | "));
+    }
+
+    function showInlineWarning(msg) {
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback-box bad";
+      box.innerHTML = '<div class="feedback-head"><span>Perhatian</span></div><p style="margin:0;font-size:0.93rem;">' + escapeHtml(msg) + '</p>';
+      box.classList.remove("hidden");
+    }
+
+    function finalizeAnswer(q, isCorrect, userAnswerText, correctAnswerText) {
+      currentQuestionAnswered = true;
+      stopSpeedTimer();
+
+      document.getElementById("btnSubmitAnswer").classList.add("hidden");
+      document.getElementById("btnHint").disabled = true;
+
+      let earnedPoints = 0;
+      let bonusBreakdown = "";
+
+      if (isCorrect) {
+        gameState.streak += 1;
+        if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+        gameState.levelAttemptCorrect += 1;
+
+        const mult = getStreakMultiplier(gameState.streak);
+        const speedCap = hintStepUsed === 0 ? currentSpeedBonus : hintStepUsed === 1 ? Math.min(currentSpeedBonus, 2) : 0;
+        const baseWithStreak = GAME_CONFIG.basePoints * mult;
+        earnedPoints = baseWithStreak + speedCap;
+        gameState.score += earnedPoints;
+
+        bonusBreakdown = "+" + GAME_CONFIG.basePoints + " dasar" +
+          (mult > 1 ? " (×" + mult + " streak!)" : "") +
+          (speedCap > 0 ? " +" + speedCap + " cepat" : "");
+
+        if (gameState.streak >= 5) {
+          unlockBadge("streak_5");
+        }
+        sfxCorrect();
+        document.getElementById("playMascot").innerHTML = getMascotSvg("celebrate");
+        document.getElementById("playMascotNote").textContent = "Mantap! Jawabanmu tepat sekali!";
+      } else {
+        gameState.streak = 0;
+        gameState.lives = Math.max(0, gameState.lives - 1);
+        gameState.levelAttemptWrong += 1;
+        sfxWrong();
+        document.getElementById("playMascot").innerHTML = getMascotSvg("encourage");
+        document.getElementById("playMascotNote").textContent = "Tidak apa-apa, pelajari penjelasannya agar makin paham!";
+      }
+
+      const lvl = GAME_CONFIG.levels[gameState.currentLevelIdx];
+      gameState.history.push({
+        questionId: q.id,
+        levelId: lvl.id,
+        levelTitle: lvl.title,
+        conceptTag: q.conceptTag,
+        prompt: q.prompt,
+        userAnswerText: userAnswerText,
+        correctAnswerText: correctAnswerText,
+        isCorrect: isCorrect,
+        explanation: q.explanation
+      });
+
+      updateHud();
+      saveState();
+
+      // Tampilkan umpan balik mendidik
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback-box " + (isCorrect ? "ok" : "bad");
+      box.innerHTML =
+        '<div class="feedback-head">' +
+          '<span>' + (isCorrect ? "✔ BENAR! +" + earnedPoints + " Poin" : "✖ KURANG TEPAT (0 Poin)") + '</span>' +
+          '<span style="font-size:0.84rem;font-family:var(--font-mono);">' + escapeHtml(bonusBreakdown) + '</span>' +
+        '</div>' +
+        (!isCorrect ? '<div style="font-size:0.9rem;"><strong>Jawaban Tepat:</strong> ' + escapeHtml(correctAnswerText) + '</div>' : '') +
+        '<p style="margin:0;font-size:0.94rem;">' + escapeHtml(q.explanation) + '</p>';
+      box.classList.remove("hidden");
+
+      const nextBtn = document.getElementById("btnNextQuestion");
+      if (gameState.lives === 0) {
+        nextBtn.textContent = "Lihat Status Level →";
+      } else if (gameState.currentQuestionIdx >= currentShuffledQuestions.length - 1) {
+        nextBtn.textContent = "Selesaikan Level →";
+      } else {
+        nextBtn.textContent = "Tantangan Berikutnya →";
+      }
+      nextBtn.classList.remove("hidden");
+      nextBtn.focus();
+    }
+
+    function handleNextStep() {
+      sfxClick();
+      if (gameState.lives === 0) {
+        openLevelResult(false);
+        return;
+      }
+      if (gameState.currentQuestionIdx < currentShuffledQuestions.length - 1) {
+        gameState.currentQuestionIdx += 1;
+        saveState();
+        renderCurrentQuestion();
+      } else {
+        openLevelResult(true);
+      }
+    }
+
+    function openLevelResult(finishedAllQuestions) {
+      stopSpeedTimer();
+      const lvl = GAME_CONFIG.levels[gameState.currentLevelIdx];
+      const total = lvl.questions.length;
+      const correct = gameState.levelAttemptCorrect;
+      const accuracy = total > 0 ? correct / total : 0;
+      const passed = finishedAllQuestions && accuracy >= GAME_CONFIG.passingThreshold;
+      const stars = passed ? calculateStars(accuracy) : 0;
+      const pointsEarned = Math.max(0, gameState.score - gameState.levelStartScore);
+
+      if (passed) {
+        // Simpan capaian level (perbarui jika lebih baik)
+        const existingIdx = gameState.completedLevels.findIndex(function (c) { return c.levelId === lvl.id; });
+        const rec = {
+          levelId: lvl.id,
+          title: lvl.title,
+          correct: correct,
+          total: total,
+          accuracy: accuracy,
+          stars: stars,
+          pointsEarned: pointsEarned
+        };
+        if (existingIdx >= 0) gameState.completedLevels[existingIdx] = rec;
+        else gameState.completedLevels.push(rec);
+
+        if (lvl.id === 1) unlockBadge("first_step");
+        if (correct === total) unlockBadge("flawless_level");
+        if (lvl.id === 2 && correct === total) unlockBadge("privacy_guard");
+        if (gameState.currentLevelIdx === GAME_CONFIG.levels.length - 1) unlockBadge("master_explorer");
+
+        sfxFanfare();
+        launchConfetti();
+      } else {
+        // Jika gagal (nyawa habis atau belum mencapai 60%), kembalikan skor ke sebelum level dimulai agar adil
+        gameState.score = gameState.levelStartScore;
+        gameState.streak = 0;
+      }
+
+      document.getElementById("levelResultMeta").textContent = "Hasil " + lvl.shortName + " · " + lvl.title;
+      document.getElementById("lrCorrect").textContent = correct + " / " + total;
+      document.getElementById("lrAccuracy").textContent = Math.round(accuracy * 100) + "%";
+      document.getElementById("lrPoints").textContent = passed ? "+" + pointsEarned : "0 (Diulang)";
+      document.getElementById("levelResultStars").textContent = starsText(stars);
+
+      const btnNext = document.getElementById("btnProceedNextLevel");
+      const btnRetry = document.getElementById("btnRetryCurrentLevel");
+      const btnFinish = document.getElementById("btnFinishAdventure");
+
+      btnNext.classList.add("hidden");
+      btnRetry.classList.add("hidden");
+      btnFinish.classList.add("hidden");
+
+      if (passed) {
+        document.getElementById("levelResultMascot").innerHTML = getMascotSvg("celebrate");
+        document.getElementById("levelResultTitle").textContent = "Hebat! " + lvl.title + " Berhasil Ditaklukkan!";
+        document.getElementById("levelResultDesc").textContent = "Kamu melampaui ambang lulus 60% dan siap melanjutkan petualangan etika digital.";
+        if (gameState.currentLevelIdx < GAME_CONFIG.levels.length - 1) {
+          btnNext.classList.remove("hidden");
+        } else {
+          btnFinish.classList.remove("hidden");
+        }
+      } else {
+        document.getElementById("levelResultMascot").innerHTML = getMascotSvg("encourage");
+        document.getElementById("levelResultTitle").textContent =
+          finishedAllQuestions ? "Sedikit Lagi! Ayo Ulangi Level Ini" : "Nyawa Habis — Ayo Coba Lagi!";
+        document.getElementById("levelResultDesc").textContent =
+          "Dibutuhkan minimal 60% benar (3 dari 5 soal) untuk membuka pulau berikutnya. Urutan soal akan diacak ulang agar kamu makin mahir!";
+        btnRetry.classList.remove("hidden");
+      }
+
+      showScreen("levelResult");
+    }
+
+    /* =========================================================================
+       LAYAR AKHIR & REKOMENDASI BELAJAR
+    ========================================================================= */
+    function openSummary() {
+      // Simpan ke papan skor lokal sekali saat menamatkan semua level
+      const today = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      saveToLeaderboard({
+        name: gameState.studentName,
+        cls: gameState.studentClass,
+        score: gameState.score,
+        date: today
+      });
+
+      document.getElementById("summaryMascot").innerHTML = getMascotSvg("celebrate");
+      document.getElementById("summaryIdentity").textContent =
+        gameState.studentName + " (" + (gameState.studentClass || "-") + ") · " + GAME_CONFIG.schoolName;
+
+      const totalQuestions = GAME_CONFIG.levels.reduce(function (acc, l) { return acc + l.questions.length; }, 0);
+      const totalCorrect = gameState.history.filter(function (h) { return h.isCorrect; }).length;
+
+      document.getElementById("sumTotalScore").textContent = String(gameState.score);
+      document.getElementById("sumCorrect").textContent = totalCorrect + " / " + totalQuestions;
+      document.getElementById("sumMaxStreak").textContent = String(gameState.maxStreak);
+      document.getElementById("sumBadgesCount").textContent = gameState.unlockedBadges.length + " / " + GAME_CONFIG.badges.length;
+
+      // Rincian Per Level
+      const lvlGrid = document.getElementById("summaryLevelsGrid");
+      lvlGrid.innerHTML = GAME_CONFIG.levels.map(function (lvl) {
+        const rec = gameState.completedLevels.find(function (c) { return c.levelId === lvl.id; });
+        const stars = rec ? rec.stars : 0;
+        const accPct = rec ? Math.round(rec.accuracy * 100) : 0;
+        return '<div class="level-card-res">' +
+          '<div><div style="font-weight:700;">' + escapeHtml(lvl.shortName + ": " + lvl.title) + '</div>' +
+          '<div style="font-size:0.84rem;color:var(--ink-muted);">Benar: ' + (rec ? rec.correct : 0) + '/' + lvl.questions.length + ' (' + accPct + '%)</div></div>' +
+          '<div style="font-size:1.35rem;color:var(--accent-gold);letter-spacing:2px;">' + starsText(stars) + '</div>' +
+        '</div>';
+      }).join("");
+
+      // Hitung capaian per konsep
+      const conceptMap = {};
+      gameState.history.forEach(function (h) {
+        if (!conceptMap[h.conceptTag]) conceptMap[h.conceptTag] = { correct: 0, total: 0 };
+        conceptMap[h.conceptTag].total += 1;
+        if (h.isCorrect) conceptMap[h.conceptTag].correct += 1;
+      });
+
+      const conceptEntries = Object.keys(conceptMap).map(function (tag) {
+        const stat = conceptMap[tag];
+        return { tag: tag, correct: stat.correct, total: stat.total, pct: Math.round((stat.correct / stat.total) * 100) };
+      });
+
+      document.getElementById("summaryConceptGrid").innerHTML = conceptEntries.map(function (c) {
+        return '<div class="level-card-res">' +
+          '<div><div style="font-weight:700;font-size:0.94rem;">' + escapeHtml(c.tag) + '</div>' +
+          '<div style="font-size:0.84rem;color:var(--ink-muted);">Benar ' + c.correct + ' · Salah ' + (c.total - c.correct) + '</div></div>' +
+          '<div class="tabular-nums" style="font-weight:700;color:' + (c.pct >= 80 ? "var(--accent-green)" : "var(--accent-gold)") + ';">' + c.pct + '%</div>' +
+        '</div>';
+      }).join("");
+
+      const needReview = conceptEntries.filter(function (c) { return c.pct < 80; });
+      const adviceBox = document.getElementById("reviewAdviceBox");
+      if (needReview.length) {
+        adviceBox.innerHTML = '<strong>Konsep yang Perlu Diulang:</strong> ' +
+          needReview.map(function (c) { return escapeHtml(c.tag) + ' (' + c.pct + '%)'; }).join(", ") +
+          '. Pelajari kembali pembahasan pada laporan PDF agar pemahamanmu makin mantap!';
+      } else {
+        adviceBox.innerHTML = '<strong>Saran Kapten Robo-Nusa:</strong> Seluruh konsep Etika Media Sosial sudah kamu kuasai dengan sangat baik! Terus praktikkan prinsip THINK setiap hari.';
+      }
+
+      // Lencana
+      document.getElementById("summaryBadgesGrid").innerHTML = GAME_CONFIG.badges.map(function (b) {
+        const unlocked = gameState.unlockedBadges.indexOf(b.id) !== -1;
+        return '<div class="badge-item' + (unlocked ? " unlocked" : "") + '">' +
+          '<div style="font-size:1.7rem;">' + b.icon + '</div>' +
+          '<div><div style="font-weight:700;font-size:0.92rem;">' + escapeHtml(b.title) + '</div>' +
+          '<div style="font-size:0.78rem;color:var(--ink-muted);">' + escapeHtml(b.desc) + '</div></div>' +
+        '</div>';
+      }).join("");
+
+      renderLeaderboard(document.getElementById("summaryLeaderboard"));
+      showScreen("summary");
+      launchConfetti();
+    }
+
+    /* =========================================================================
+       EKSPOR LAPORAN PDF (JSPDF DARI CDNJS VERSI TETAP)
+    ========================================================================= */
+    function downloadPdfReport() {
+      const statusEl = document.getElementById("pdfStatusMsg");
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        statusEl.textContent = "Pustaka PDF (cdnjs) sedang tidak terjangkau. Membuka tampilan cetak halaman sebagai alternatif...";
+        statusEl.classList.remove("hidden");
+        window.print();
+        return;
+      }
+
+      const jsPDF = window.jspdf.jsPDF;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 16;
+      const contentW = pageW - margin * 2;
+      let y = 18;
+
+      function ensureSpace(neededMm) {
+        if (y + neededMm > 278) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      // Header Laporan
+      doc.setFillColor(21, 128, 61);
+      doc.rect(margin, y - 6, contentW, 20, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text("LAPORAN HASIL PEMBELAJARAN INTERAKTIF", margin + 4, y + 2);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(GAME_CONFIG.schoolName + " · " + GAME_CONFIG.subject + " (" + GAME_CONFIG.gradePhase + ")", margin + 4, y + 9);
+      y += 22;
+
+      doc.setTextColor(22, 42, 33);
+      const todayStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Identitas & Ringkasan Hasil", margin, y);
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      const metaRows = [
+        "Nama Siswa   : " + gameState.studentName + (gameState.studentClass ? " (Kelas " + gameState.studentClass + ")" : ""),
+        "Topik        : " + GAME_CONFIG.topic,
+        "Tanggal      : " + todayStr,
+        "Skor Total   : " + gameState.score + " poin  |  Streak Tertinggi: " + gameState.maxStreak
+      ];
+      metaRows.forEach(function (line) {
+        doc.text(line, margin, y);
+        y += 5.5;
+      });
+
+      y += 2;
+      const badgeTitles = GAME_CONFIG.badges
+        .filter(function (b) { return gameState.unlockedBadges.indexOf(b.id) !== -1; })
+        .map(function (b) { return b.title; });
+      const badgeText = "Lencana Diraih (" + badgeTitles.length + "/" + GAME_CONFIG.badges.length + "): " +
+        (badgeTitles.length ? badgeTitles.join(", ") : "Belum ada lencana");
+      const badgeWrapped = doc.splitTextToSize(badgeText, contentW);
+      doc.text(badgeWrapped, margin, y);
+      y += badgeWrapped.length * 5 + 4;
+
+      // Ringkasan Per Level
+      ensureSpace(34);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Ringkasan Capaian Per Level", margin, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      GAME_CONFIG.levels.forEach(function (lvl) {
+        const rec = gameState.completedLevels.find(function (c) { return c.levelId === lvl.id; });
+        const line = "- " + lvl.shortName + " (" + lvl.title + "): " +
+          (rec ? rec.correct + "/" + rec.total + " benar (" + Math.round(rec.accuracy * 100) + "%), " + rec.stars + " Bintang" : "Belum selesai");
+        doc.text(line, margin, y);
+        y += 5.5;
+      });
+
+      // Daftar Soal Salah & Pembahasan
+      y += 4;
+      ensureSpace(24);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      const wrongList = gameState.history.filter(function (h) { return !h.isCorrect; });
+      doc.text("Evaluasi Soal yang Perlu Dipelajari (" + wrongList.length + " soal)", margin, y);
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      if (!wrongList.length) {
+        doc.text("Luar biasa! Seluruh tantangan berhasil dijawab dengan benar tanpa kesalahan.", margin, y);
+      } else {
+        wrongList.forEach(function (item, idx) {
+          const qLines = doc.splitTextToSize((idx + 1) + ". [" + item.conceptTag + "] " + item.prompt, contentW);
+          const ansLines = doc.splitTextToSize("   Jawabanmu: " + item.userAnswerText + " | Kunci: " + item.correctAnswerText, contentW);
+          const expLines = doc.splitTextToSize("   Pembahasan: " + item.explanation, contentW);
+          const blockH = (qLines.length + ansLines.length + expLines.length) * 4.5 + 5;
+          ensureSpace(blockH);
+
+          doc.setFont("helvetica", "bold");
+          doc.text(qLines, margin, y);
+          y += qLines.length * 4.5;
+
+          doc.setFont("helvetica", "normal");
+          doc.text(ansLines, margin, y);
+          y += ansLines.length * 4.5;
+
+          doc.text(expLines, margin, y);
+          y += expLines.length * 4.5 + 4;
+        });
+      }
+
+      const safeName = gameState.studentName.trim().replace(/[^a-zA-Z0-9_-]+/g, "_") || "Siswa";
+      const fileName = "Hasil_Etika_Media_Sosial_" + safeName + ".pdf";
+      doc.save(fileName);
+
+      statusEl.textContent = "Laporan berhasil diunduh: " + fileName;
+      statusEl.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       EVENT HANDLERS & NAVIGASI KEYBOARD
+    ========================================================================= */
+    document.getElementById("btnMute").addEventListener("click", function () {
+      isMuted = !isMuted;
+      this.setAttribute("aria-pressed", String(isMuted));
+      document.getElementById("muteIcon").textContent = isMuted ? "🔇" : "🔊";
+      document.getElementById("muteLabel").textContent = isMuted ? "Bisu" : "Suara";
+      if (!isMuted) sfxClick();
+    });
+
+    document.getElementById("btnStartNew").addEventListener("click", function () {
+      const nameVal = document.getElementById("inputStudentName").value.trim();
+      const clsVal = document.getElementById("inputStudentClass").value.trim();
+      const errEl = document.getElementById("welcomeError");
+
+      if (nameVal.length < 2) {
+        errEl.textContent = "Masukkan nama lengkapmu (minimal 2 huruf) sebelum memulai petualangan.";
+        errEl.classList.remove("hidden");
+        document.getElementById("inputStudentName").focus();
+        return;
+      }
+      errEl.classList.add("hidden");
+      sfxClick();
+      gameState = createEmptyState();
+      gameState.studentName = nameVal;
+      gameState.studentClass = clsVal || "IX";
+      startLevel(0);
+    });
+
+    document.getElementById("btnResumeGame").addEventListener("click", function () {
+      const saved = loadState();
+      if (!saved) return;
+      sfxClick();
+      gameState = saved;
+      if (gameState.screen === "levelResult") {
+        openLevelResult(gameState.lives > 0);
+      } else {
+        showScreen("play");
+        renderCurrentQuestion();
+      }
+    });
+
+    document.getElementById("btnHint").addEventListener("click", function () {
+      const q = currentShuffledQuestions[gameState.currentQuestionIdx];
+      if (!q || currentQuestionAnswered || hintStepUsed >= 2) return;
+      sfxClick();
+      hintStepUsed += 1;
+      const hintBox = document.getElementById("hintBox");
+      let html = "<strong>Petunjuk 1:</strong> " + escapeHtml(q.hints[0]);
+      if (hintStepUsed >= 2) {
+        html += "<br/><strong>Petunjuk 2:</strong> " + escapeHtml(q.hints[1]);
+        this.disabled = true;
+        document.getElementById("btnHintLabel").textContent = "Petunjuk Habis";
+      } else {
+        document.getElementById("btnHintLabel").textContent = "Petunjuk 2";
+      }
+      hintBox.innerHTML = html;
+      hintBox.classList.remove("hidden");
+      updateSpeedDisplay();
+    });
+
+    document.getElementById("btnSubmitAnswer").addEventListener("click", function () {
+      if (currentQuestionAnswered) return;
+      const q = currentShuffledQuestions[gameState.currentQuestionIdx];
+      if (q.type === "short") evaluateShort(q);
+      else if (q.type === "slider") evaluateSlider(q);
+      else if (q.type === "match") evaluateMatch(q);
+    });
+
+    document.getElementById("btnNextQuestion").addEventListener("click", handleNextStep);
+
+    document.getElementById("btnProceedNextLevel").addEventListener("click", function () {
+      sfxClick();
+      startLevel(gameState.currentLevelIdx + 1);
+    });
+
+    document.getElementById("btnRetryCurrentLevel").addEventListener("click", function () {
+      sfxClick();
+      startLevel(gameState.currentLevelIdx);
+    });
+
+    document.getElementById("btnFinishAdventure").addEventListener("click", function () {
+      sfxClick();
+      openSummary();
+    });
+
+    document.getElementById("btnDownloadPdf").addEventListener("click", function () {
+      sfxClick();
+      downloadPdfReport();
+    });
+
+    function openRestartModal() {
+      sfxClick();
+      document.getElementById("confirmModal").classList.remove("hidden");
+      document.getElementById("btnCancelRestart").focus();
+    }
+
+    document.getElementById("btnRestartTop").addEventListener("click", openRestartModal);
+    document.getElementById("btnPlayAgain").addEventListener("click", openRestartModal);
+
+    document.getElementById("btnCancelRestart").addEventListener("click", function () {
+      sfxClick();
+      document.getElementById("confirmModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmRestart").addEventListener("click", function () {
+      sfxClick();
+      stopSpeedTimer();
+      document.getElementById("confirmModal").classList.add("hidden");
+      clearSavedState();
+      gameState = createEmptyState();
+      document.getElementById("btnResumeGame").classList.add("hidden");
+      renderLeaderboard(document.getElementById("welcomeLeaderboard"));
+      showScreen("welcome");
+    });
+
+    // Pintasan Keyboard yang ramah aksesibilitas saat bermain
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !document.getElementById("confirmModal").classList.contains("hidden")) {
+        document.getElementById("confirmModal").classList.add("hidden");
+        return;
+      }
+      if (gameState.screen !== "play") return;
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      if (activeTag === "INPUT") return;
+
+      const q = currentShuffledQuestions[gameState.currentQuestionIdx];
+      if (!q) return;
+
+      if (!currentQuestionAnswered) {
+        if (q.type === "mcq" && ["1", "2", "3", "4"].indexOf(ev.key) !== -1) {
+          const idx = Number(ev.key) - 1;
+          const opt = currentShuffledMcqOptions[idx];
+          if (opt) evaluateMcq(q, opt.id, opt.text);
+        } else if (q.type === "truefalse") {
+          if (ev.key === "1" || ev.key.toLowerCase() === "b") evaluateTrueFalse(q, "true");
+          if (ev.key === "2" || ev.key.toLowerCase() === "s") evaluateTrueFalse(q, "false");
+        } else if (ev.key.toLowerCase() === "h") {
+          document.getElementById("btnHint").click();
+        }
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        handleNextStep();
+      }
+    });
+
+    // Inisialisasi Awal
+    initStaticContent();
+    updateHud();
+  })();
+  </script>
+</body>
+</html>

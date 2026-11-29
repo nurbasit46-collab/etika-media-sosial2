@@ -1,0 +1,6 @@
+{
+  "name": "Misi Kapten Robo-Nusa: Etika Media Sosial",
+  "description": "Media pembelajaran interaktif gamifikasi Bimbingan Konseling SMP Kelas IX tentang Etika Media Sosial untuk SMPN 1 Sukowono.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
